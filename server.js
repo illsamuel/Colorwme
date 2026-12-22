@@ -34,6 +34,7 @@ const io = new Server(http, {
 /* ---------- Checking what players send ---------- */
 
 const MODES = ["blind", "split", "live"];
+const isSecret = (mode) => mode === "blind" || mode === "split"; // painted privately until both tap Reveal
 const BRUSHES = ["solid", "crayon", "dots", "hearts"];
 const EMOJI = ["❤️", "🎉", "🌟"];
 const AVATARS = ["🐹", "🦆", "👽", "🦝", "🐰", "🐱"];
@@ -48,7 +49,7 @@ const other = (role) => (role === "leader" ? "guest" : "leader");
 function cleanFills(input, by) {
   const out = {};
   if (!input || typeof input !== "object") return out;
-  for (const [key, f] of Object.entries(input).slice(0, 200)) {
+  for (const [key, f] of Object.entries(input).slice(0, 400)) {
     if (!isKey(key)) continue;
     if (f === null) out[key] = null;
     else if (f && typeof f.color === "string" && /^#[0-9a-f]{6}$/i.test(f.color) && BRUSHES.includes(f.brush)) {
@@ -89,11 +90,11 @@ function createRoom(player) {
     mode: null,
     canvas: null,
     vote: null, // the sheet the guest likes
-    pages: {}, // "mode:canvas" -> fills, for split and live
+    pages: {}, // "mode:canvas" -> fills, for Co-Op Brawl
     finished: null, // the finished page, wiped when you move on
     round: 1, // goes up after each finished game
     blind: freshBlind(),
-    reveal: null, // both blind canvases, only once both are ready
+    reveal: null, // both secret canvases, only once both are ready
     ratings: { leader: 0, guest: 0 }, // hearts each player GAVE
     touched: Date.now(),
   };
@@ -104,7 +105,7 @@ function createRoom(player) {
 const pageKey = (room) => `${room.mode}:${room.canvas}`;
 const page = (room) => (room.mode && room.canvas ? (room.pages[pageKey(room)] ??= {}) : {});
 
-// What both phones may see. A blind canvas is never included before the reveal.
+// What both phones may see. A secret canvas is never included before the reveal.
 function snapshot(room) {
   const seat = (p) => p && { name: p.name, avatar: p.avatar, connected: Boolean(p.socketId) };
   const progress = Object.create(null);
@@ -121,7 +122,7 @@ function snapshot(room) {
     mode: room.mode,
     canvas: room.canvas,
     vote: room.vote,
-    fills: room.mode === "blind" ? {} : page(room),
+    fills: isSecret(room.mode) ? {} : page(room),
     blind: {
       leader: { count: room.blind.leader.count, ready: Boolean(room.blind.leader.canvas) },
       guest: { count: room.blind.guest.count, ready: Boolean(room.blind.guest.canvas) },
@@ -375,20 +376,17 @@ io.on("connection", (socket) => {
     { leaderOnly: true },
   );
 
-  /* ----- Coloring: Split Canvas and Co-Op Brawl ----- */
+  /* ----- Coloring: Co-Op Brawl ----- */
   on("fill", ({ fills, n }) => {
-    if (room.screen !== "GAMEPLAY" || room.mode === "blind") return;
+    if (room.screen !== "GAMEPLAY" || isSecret(room.mode)) return;
     const changes = cleanFills(fills, role);
     const current = page(room);
     for (const key of Object.keys(changes)) {
-      const half = key.split("|")[1];
-      const allowed = room.mode === "split" ? half === (role === "leader" ? "left" : "right") : !half;
-      if (!allowed || (!(key in current) && Object.keys(current).length >= 200)) {
+      if (key.includes("|") || (!(key in current) && Object.keys(current).length >= 400)) {
         delete changes[key];
         continue;
       }
       if (changes[key]) {
-        if (room.mode === "split") changes[key].by = role;
         current[key] = changes[key];
       } else delete current[key];
     }
@@ -396,29 +394,34 @@ io.on("connection", (socket) => {
   });
 
   on("cursor", ({ x, y, color, down }) => {
-    if (room.screen !== "GAMEPLAY" || room.mode === "blind") return;
+    if (room.screen !== "GAMEPLAY" || isSecret(room.mode)) return;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !/^#[0-9a-f]{6}$/i.test(color)) return;
     socket.to(room.code).volatile.emit("CURSOR", { x, y, color, down: Boolean(down) });
   });
 
   on("finish", () => {
-    if (room.screen !== "GAMEPLAY" || room.mode === "blind" || !Object.keys(page(room)).length) return;
+    if (room.screen !== "GAMEPLAY" || isSecret(room.mode) || !Object.keys(page(room)).length) return;
     finish(room);
     io.to(room.code).emit("FINISHED", { mode: room.mode });
     sync(room);
   });
 
-  /* ----- Blind Duet: each phone keeps its own canvas until both tap Reveal ----- */
+  /* ----- Blind Duet and Split Canvas: each phone keeps its own painting until both tap Reveal ----- */
   on("blindProgress", ({ count }) => {
-    if (room.screen !== "GAMEPLAY" || room.mode !== "blind" || !Number.isInteger(count)) return;
-    room.blind[role].count = Math.max(0, Math.min(200, count));
+    if (room.screen !== "GAMEPLAY" || !isSecret(room.mode) || !Number.isInteger(count)) return;
+    room.blind[role].count = Math.max(0, Math.min(400, count));
     sync(room);
   });
 
   on("revealReady", ({ canvas }) => {
-    if (room.screen !== "GAMEPLAY" || room.mode !== "blind") return;
+    if (room.screen !== "GAMEPLAY" || !isSecret(room.mode)) return;
     const fills = cleanFills(canvas, role);
-    for (const key of Object.keys(fills)) if (!fills[key]) delete fills[key];
+    for (const key of Object.keys(fills)) {
+      // In Split Canvas, the leader owns the left half and the partner the right
+      const mine = room.mode === "split" ? key.endsWith(role === "leader" ? "|left" : "|right") : !key.includes("|");
+      if (!fills[key] || !mine) delete fills[key];
+      else fills[key].by = role;
+    }
     if (!Object.keys(fills).length) return;
     room.blind[role] = { count: Object.keys(fills).length, canvas: fills };
     const mate = room.blind[other(role)].canvas;
@@ -431,7 +434,7 @@ io.on("connection", (socket) => {
   });
 
   on("keepPainting", () => {
-    if (room.screen !== "GAMEPLAY" || room.mode !== "blind") return;
+    if (room.screen !== "GAMEPLAY" || !isSecret(room.mode)) return;
     room.blind[role].canvas = null;
     sync(room);
   });

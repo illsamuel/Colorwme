@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
+import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY } from "./usSheets.js";
 import {
   Check,
   ChevronLeft,
@@ -1357,7 +1358,7 @@ const MODES = {
   split: {
     name: "Split Canvas",
     sub: "50/50 Mode",
-    about: "One colors the left half, one colors the right half, then merge! ✂️",
+    about: "Each color one half in secret, then watch the halves join! ✂️",
     tag: "Left vs Right",
   },
   live: { name: "Co-Op Brawl", sub: "Live Canvas", about: "Color the exact same sheet in real-time together! 🎨", tag: "Live Combos" },
@@ -1404,6 +1405,12 @@ const autoFill = (slot, by) => ({
  * then add one line here. sky = the background color used on its card.        */
 
 const LIBRARY = [
+  { id: "potty-party", title: "Potty Party", emoji: "💩", category: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
+  { id: "moonlit-walk", title: "Moonlit Walk", emoji: "🌙", category: "Us", note: "New", sky: "#b9a9e8", art: MOONLIT_WALK },
+  { id: "pizza-picnic", title: "Pizza Picnic", emoji: "🍕", category: "Us", note: "New", sky: "#ffc08a", art: PIZZA_PICNIC },
+  { id: "dumpster-date", title: "Dumpster Date", emoji: "🗑️", category: "Us", note: "New", sky: "#9ccbe8", art: DUMPSTER_DATE },
+  { id: "game-night", title: "Game Night", emoji: "🎮", category: "Us", note: "New", sky: "#f5a9c9", art: GAME_NIGHT },
+  { id: "our-swing", title: "Our Swing", emoji: "🌳", category: "Us", note: "New", sky: "#cfe09a", art: OUR_SWING },
   { id: "capy-spring", title: "Capybara Hot Spring", emoji: "♨️", category: "Funny Animals", sky: "#ffc08a", art: CAPY_SPRING },
   { id: "astro-capy", title: "Astro Capybara", emoji: "🚀", category: "Space", note: "New", sky: "#8a86cf", art: ASTRO_CAPY },
   { id: "dj-duck", title: "DJ Duck", emoji: "🎧🦆", category: "Funny Animals", sky: "#f9bfd3", art: DJ_DUCK },
@@ -1423,6 +1430,7 @@ const LIBRARY = [
 ];
 
 const CATEGORIES = [
+  ["Us", "❤️"],
   ["All Sheets", ""],
   ["Space", "🚀"],
   ["Nature", "🌲"],
@@ -1446,7 +1454,7 @@ function prepare(sheet) {
   });
   const preview = {};
   regions.forEach((a, i) => {
-    preview[a.id] = { color: i === 0 ? sheet.sky : LIKES[a.kind][0], brush: "solid", by: "leader" };
+    preview[a.id] = { color: i === 0 && !a.bare ? sheet.sky : LIKES[a.kind][0], brush: "solid", by: "leader" };
   });
   return { ...sheet, regions, whole, half, left: half.filter((h) => h.side === "left"), right: half.filter((h) => h.side === "right"), preview };
 }
@@ -1518,7 +1526,7 @@ function BrushPattern({ id, brush, color }) {
   );
 }
 
-const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged = false, prefix = "", mySide = "left", label }) {
+const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged = false, apart = false, prefix = "", mySide = "left", label }) {
   const patterns = useMemo(() => {
     const seen = {};
     Object.values(fills).forEach((f) => {
@@ -1529,6 +1537,7 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
 
   const layer = (side) =>
     art.map((a, i) => {
+      if (a.ink) return <path key="ink" d={a.d} fill={INK} pointerEvents="none" />;
       if (!a.id)
         return (
           <path
@@ -1552,8 +1561,8 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
           data-region={a.id}
           d={a.d}
           fill={paintOf(prefix, fills[key])}
-          stroke={INK}
-          strokeWidth="2.6"
+          stroke={a.bare ? "transparent" : INK}
+          strokeWidth={a.bare ? a.grab || 0 : 2.6}
           strokeLinejoin="round"
           className={onTap ? "cw-region" : undefined}
           onClick={onTap ? () => onTap(key) : undefined}
@@ -1575,7 +1584,12 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
     });
 
   const clip = `${prefix}clip`;
-  const gap = merged ? -0.4 : 5;
+  // apart = both halves held up side by side, just before they slide together
+  const place = (side) => {
+    const way = side === "left" ? -1 : 1;
+    if (apart) return `translateX(${way * 30}px) rotate(${way * 5}deg) scale(.8)`;
+    return `translateX(${way * (merged ? -0.4 : 5)}px)`;
+  };
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -1587,7 +1601,7 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
     >
       <defs>
         <clipPath id={`${clip}-left`}>
-          <rect x="-10" y="-10" width={W / 2 + 10} height={H + 20} />
+          <rect x="-10" y="-10" width={W / 2 + 10 + (merged ? 1 : 0)} height={H + 20} />
         </clipPath>
         <clipPath id={`${clip}-right`}>
           <rect x={W / 2} y="-10" width={W / 2 + 10} height={H + 20} />
@@ -1598,14 +1612,14 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
       </defs>
       {split ? (
         ["left", "right"].map((side) => (
-          <g key={side} className="cw-half" style={{ transform: `translateX(${side === "left" ? -gap : gap}px)` }}>
+          <g key={side} className="cw-half" style={{ transform: place(side), transformBox: "view-box", transformOrigin: "center" }}>
             <g clipPath={`url(#${clip}-${side})`}>{layer(side)}</g>
           </g>
         ))
       ) : (
         <g>{layer(null)}</g>
       )}
-      {split && !merged && <path d={`M${W / 2} 4V${H - 4}`} stroke={INK} strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" />}
+      {split && !merged && !apart && <path d={`M${W / 2} 4V${H - 4}`} stroke={INK} strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" />}
     </svg>
   );
 });
@@ -1922,12 +1936,12 @@ function useRoom(onEvent) {
   // For things that are pointless when late, such as cursor moves
   const sendNow = useCallback((event, data = {}) => socketRef.current?.connected && socketRef.current.volatile.emit(event, data), []);
 
-  const enter = (event, data) => {
+  const enter = (event, data, extra) => {
     setProblem("");
     socketRef.current.timeout(8000).emit(event, data, (err, answer) => {
       if (err) setProblem("The server didn't answer. Try again.");
       else if (answer.error) setProblem(answer.error);
-      else setSeat(answer);
+      else setSeat({ ...answer, ...extra });
     });
   };
 
@@ -1946,11 +1960,13 @@ function useRoom(onEvent) {
     game,
     role,
     seated: Boolean(seat),
+    solo: Boolean(seat?.solo),
     problem,
     send,
     sendNow,
     fill,
     create: (who) => enter("createRoom", who),
+    createSolo: (who) => enter("createRoom", who, { solo: true }),
     join: (code, who) => enter("joinRoom", { code, ...who }),
     rejoin: () => {
       setProblem("");
@@ -1966,9 +1982,88 @@ function useRoom(onEvent) {
   };
 }
 
+/* ---------- Solo practice: Buddy, a pretend partner ----------
+ * Buddy joins your lobby through the same server as a real player would, so
+ * everything you try alone behaves like it will with two phones. */
+
+const BUDDY_CHATS = ["Hehe okay! 🦝", "Ooh, nice one", "I'm just a practice buddy, but I love it", "Beep boop 🎨"];
+
+function useBuddy(code) {
+  useEffect(() => {
+    if (!code) return undefined;
+    const socket = io(SERVER_URL, { forceNew: true });
+    let room = null;
+    let page = "";
+    let secret = {};
+    let tries = 0;
+    const waits = new Set();
+    const wait = (fn, ms) => {
+      const t = setTimeout(() => {
+        waits.delete(t);
+        fn();
+      }, ms);
+      waits.add(t);
+    };
+    const join = () =>
+      socket.emit("joinRoom", { code, name: "Buddy", avatar: "🦝" }, (answer) => {
+        tries += 1;
+        if (answer.error && tries < 8) wait(join, 1500);
+      });
+    socket.on("connect", join);
+    socket.on("STATE", (state) => (room = state));
+    socket.on("FILL", ({ fills }) => {
+      if (!room) return;
+      Object.entries(fills).forEach(([key, f]) => {
+        if (f) room.fills[key] = f;
+        else delete room.fills[key];
+      });
+    });
+    socket.on("CHAT", ({ sender }) => {
+      if (sender !== "leader") return;
+      wait(() => socket.emit("typing"), 500);
+      wait(() => socket.emit("chat", { text: pick(BUDDY_CHATS) }), 1800);
+    });
+    const turn = setInterval(() => {
+      if (!room || !socket.connected) return;
+      if (room.screen === "CANVAS_SELECTION" && room.canvas && room.vote !== room.canvas) socket.emit("vote", { canvas: room.canvas });
+      if (room.screen === "REVEAL" && room.mode === "blind" && !room.ratings.guest) socket.emit("rate", { hearts: 5 });
+      if (room.screen !== "GAMEPLAY") return;
+      const sheet = sheetById(room.canvas);
+      const now = `${room.round}:${room.mode}:${room.canvas}`;
+      if (now !== page) {
+        page = now;
+        secret = {};
+      }
+      if (room.mode === "live") {
+        // Paints up to half of the page, so there is always plenty left for you
+        const blank = sheet.whole.filter((s) => !room.fills[s.key]);
+        const mine = Object.values(room.fills).filter((f) => f.by === "guest").length;
+        if (!blank.length || mine >= sheet.whole.length / 2) return;
+        const slot = pick(blank);
+        const paint = autoFill(slot, "guest");
+        socket.volatile.emit("cursor", { x: slot.at[0], y: slot.at[1], color: paint.color, down: false });
+        wait(() => socket.emit("fill", { fills: { [slot.key]: paint }, n: 0 }), 350);
+        return;
+      }
+      if (room.blind.guest.ready) return;
+      const blank = (room.mode === "split" ? sheet.right : sheet.whole).filter((s) => !secret[s.key]);
+      // As soon as you're ready, Buddy finishes up so you never have to wait
+      const batch = room.blind.leader.ready ? blank : blank.slice(0, 1);
+      batch.forEach((s) => (secret[s.key] = autoFill(s, "guest")));
+      if (room.blind.leader.ready) socket.emit("revealReady", { canvas: secret });
+      else if (batch.length) socket.emit("blindProgress", { count: Object.keys(secret).length });
+    }, 1100);
+    return () => {
+      clearInterval(turn);
+      waits.forEach(clearTimeout);
+      socket.disconnect();
+    };
+  }, [code]);
+}
+
 /* ---------- First stop: your name, then create or join ---------- */
 
-function Welcome({ me, setMe, online, problem, onCreate, onJoin, onRejoin }) {
+function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoin }) {
   const [code, setCode] = useState(URL_ROOM);
   const [slow, setSlow] = useState(false);
   const last = useMemo(() => load("localStorage", SEAT, null), []);
@@ -2009,7 +2104,7 @@ function Welcome({ me, setMe, online, problem, onCreate, onJoin, onRejoin }) {
   );
 
   return (
-    <div className="cw-screen mx-auto w-full max-w-[460px] flex-1 px-4 pb-6 pt-5">
+    <div className="cw-screen mx-auto w-full max-w-[460px] flex-1 px-4 pb-6 pt-5 flex flex-1 flex-col">
       <h1 className="cw-display m-0 text-center text-[44px] leading-none">Colorwme</h1>
       <p className="m-0 mt-1 text-center">{invited ? `You're invited to lobby #${URL_ROOM} 💕` : "Color together, each on your own phone."}</p>
       <div className="cw-wobble mx-auto mt-3 w-[190px] overflow-hidden border-[3px] border-[#3a1c3c]">
@@ -2056,7 +2151,16 @@ function Welcome({ me, setMe, online, problem, onCreate, onJoin, onRejoin }) {
         )}
         {invited ? joinForm : createButton}
         {invited ? createButton : joinForm}
+        <button type="button" disabled={!online} onClick={onSolo} className={`${BTN} w-full bg-[#c5f0f5]`}>
+          Play solo with Buddy 🦝
+        </button>
       </div>
+      <footer className="mt-auto flex items-center justify-between pt-8 text-[15px] font-bold">
+        <span>Made by Samuel</span>
+        <span className="cw-display text-[20px]" aria-label="D plus S">
+          D+S
+        </span>
+      </footer>
     </div>
   );
 }
@@ -2206,7 +2310,7 @@ function copyText(text) {
   }
 }
 
-function PartyLobby({ code, pearls, role, me, mate, online, onNext, onLeave }) {
+function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeave }) {
   const [copied, setCopied] = useState(""); // "" | link | code | failed
   const [leaving, setLeaving] = useState(false);
   const isLeader = role === "leader";
@@ -2227,7 +2331,13 @@ function PartyLobby({ code, pearls, role, me, mate, online, onNext, onLeave }) {
     });
   };
   const boxText = { "": "Your invite link", link: "Invite link copied!", code: `Code ${code} copied!`, failed: "Press and hold to copy" }[copied];
-  const status = !mate ? "Waiting for your partner to join" : isLeader ? "Waiting for you to start" : "Waiting for leader to start";
+  const status = !mate
+    ? solo
+      ? "Buddy is on the way"
+      : "Waiting for your partner to join"
+    : isLeader
+      ? "Waiting for you to start"
+      : "Waiting for leader to start";
 
   return (
     <div className="cw-screen mx-auto w-full max-w-[1000px] flex-1 px-3 pb-4 pt-2 sm:px-5">
@@ -2254,7 +2364,16 @@ function PartyLobby({ code, pearls, role, me, mate, online, onNext, onLeave }) {
       </div>
 
       <div className="mt-2 grid gap-3 lg:grid-cols-2 lg:gap-5">
-        {isLeader && (
+        {solo && (
+          <section className="cw-card border-[3px] border-[#3a1c3c] bg-[#c5f0f5] p-3 text-center">
+            <h2 className="cw-display m-0 text-[21px]">Solo practice 🦝</h2>
+            <p className="m-0 mt-1 text-[15px] leading-snug">
+              Buddy plays the other side, so you can try every mode and sheet by yourself. To play with a real person, leave this lobby and create a
+              new one.
+            </p>
+          </section>
+        )}
+        {isLeader && !solo && (
           <section className="cw-card border-[3px] border-[#3a1c3c] bg-[#fffdfa] p-3">
             <h2 className="cw-display m-0 text-center text-[19px]">INVITE YOUR PARTNER ❤️</h2>
             <div className="mt-2 rounded-2xl border-[2.5px] border-dashed border-[#3a1c3c] bg-[#ffe7d4] px-3 py-2 text-center" aria-live="polite">
@@ -2310,7 +2429,9 @@ function PartyLobby({ code, pearls, role, me, mate, online, onNext, onLeave }) {
                 >
                   ?
                 </span>
-                <span className="min-w-0 flex-1 text-[14px] leading-tight">Send the link or the code. They'll pop up here.</span>
+                <span className="min-w-0 flex-1 text-[14px] leading-tight">
+                  {solo ? "Buddy is joining..." : "Send the link or the code. They'll pop up here."}
+                </span>
               </li>
             )}
           </ul>
@@ -2318,7 +2439,7 @@ function PartyLobby({ code, pearls, role, me, mate, online, onNext, onLeave }) {
       </div>
 
       <button type="button" disabled={!isLeader || !mate} onClick={onNext} className={`${BIG_BTN} mt-3 w-full`}>
-        {!mate ? "Waiting for your partner..." : isLeader ? "Pick a mode 🎮" : `Waiting for ${mate.name}...`}
+        {!mate ? (solo ? "Waiting for Buddy..." : "Waiting for your partner...") : isLeader ? "Pick a mode 🎮" : `Waiting for ${mate.name}...`}
       </button>
     </div>
   );
@@ -2344,8 +2465,11 @@ function ModePicture({ id }) {
     );
   if (id === "split")
     return (
-      <span className={frame} aria-hidden="true">
+      <span className={`${frame} relative`} aria-hidden="true">
         <Artwork art={sheetById("capy-spring").art} fills={HALF_PAINTED} split prefix="mode-split-" label="" />
+        <span className="absolute inset-y-0 right-0 grid w-1/2 place-items-center border-l-2 border-[#3a1c3c] bg-[#f5a9c9]">
+          <EyeOff size={26} strokeWidth={2.6} />
+        </span>
       </span>
     );
   return (
@@ -2402,8 +2526,8 @@ function ModeScreen({ mode, isLeader, mateName, onPick, onNext, onBack }) {
                     {id !== "split"
                       ? m.about
                       : isLeader
-                        ? `You color the left half, ${mateName} colors the right half, then merge! ✂️`
-                        : `${mateName} colors the left half, you color the right half, then merge! ✂️`}
+                        ? `You color the left half, ${mateName} colors the right. No peeking until the halves join! ✂️`
+                        : `${mateName} colors the left half, you color the right. No peeking until the halves join! ✂️`}
                   </span>
                   <span className="mt-1 inline-block rounded-full bg-[#ffd3e2] px-2.5 text-[13px] font-bold leading-[21px]">{m.tag}</span>
                 </span>
@@ -2448,7 +2572,7 @@ function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate,
   const shown = SHEETS.filter(
     (s) => (category === "All Sheets" || s.category === category) && (!words || `${s.title} ${s.category}`.toLowerCase().includes(words)),
   );
-  const groups = CATEGORIES.slice(1)
+  const groups = CATEGORIES.filter(([name]) => name !== "All Sheets")
     .map(([name, emoji]) => ({ name, emoji, sheets: shown.filter((s) => s.category === name) }))
     .filter((g) => g.sheets.length);
   const sheet = chosen && sheetById(chosen);
@@ -2684,7 +2808,7 @@ function svgToImage(svg, width, height) {
 }
 
 // pictures: [{ svg, title, color }]: one for Split and Co-Op, two for Blind Duet
-async function makeKeepsake({ pictures, heading, footer }) {
+async function makeKeepsake({ pictures, heading, footer, signature }) {
   // The lettering has to be loaded before a canvas can use it. Without it, a plain font is used.
   await Promise.all([document.fonts?.load("600 80px Gluten"), document.fonts?.load("700 50px Mali")]).catch(() => {});
   const duo = pictures.length > 1;
@@ -2701,7 +2825,7 @@ async function makeKeepsake({ pictures, heading, footer }) {
   ctx.textBaseline = "middle";
 
   // Shrinks to fit. Bullets use a plain font because the handwriting one draws them oddly.
-  const write = (text, x, y, size, font, color, maxWidth) => {
+  const write = (text, x, y, size, font, color, maxWidth, align = 0.5) => {
     const parts = text.split(/(•)/);
     const fontAt = (part, px) =>
       part === "•" ? `700 ${px}px Arial, sans-serif` : `${font === "Gluten" ? 600 : 700} ${px}px ${font}, ui-rounded, sans-serif`;
@@ -2714,7 +2838,7 @@ async function makeKeepsake({ pictures, heading, footer }) {
     let px = size;
     while (px > 24 && sum(widths(px)) > maxWidth) px -= 2;
     const sizes = widths(px);
-    let left = x - sum(sizes) / 2;
+    let left = x - sum(sizes) * align;
     ctx.fillStyle = color;
     ctx.textAlign = "left";
     parts.forEach((part, i) => {
@@ -2750,7 +2874,12 @@ async function makeKeepsake({ pictures, heading, footer }) {
     ctx.stroke();
     if (duo) write(p.title, x + artW / 2, top + artH + 70, 64, "Mali", p.color, artW);
   }
-  write(footer, canvas.width / 2, canvas.height - 105, 62, "Mali", INK, canvas.width - edge * 2);
+  const base = canvas.height - 105;
+  const room = canvas.width - edge * 2;
+  if (signature) {
+    write(footer, edge, base, 62, "Mali", INK, room - 330, 0);
+    write(signature, canvas.width - edge, base, 120, "Gluten", INK, 270, 1);
+  } else write(footer, canvas.width / 2, base, 62, "Mali", INK, room);
   return canvas.toDataURL("image/jpeg", 0.95);
 }
 
@@ -2827,6 +2956,7 @@ export default function Colorwme() {
   const [notice, setNotice] = useState("");
   const [typing, setTyping] = useState(false);
   const [count, setCount] = useState(0); // reveal countdown
+  const [apart, setApart] = useState(false); // Split Canvas: the halves are about to slide together
   const [confirmClear, setConfirmClear] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -2834,6 +2964,7 @@ export default function Colorwme() {
   const pageRef = useRef(null);
   const [history, setHistory] = useState([]); // your taps, for Undo
 
+  const currentScreenRef = useRef(null);
   const nextId = useRef(1);
   const timers = useRef(new Set());
   const cursorTimer = useRef(0);
@@ -2883,6 +3014,7 @@ export default function Colorwme() {
   }, []);
   const tidyUp = () => {
     setCount(0);
+    setApart(false);
     setCursor(null);
     setFloats([]);
     setRipples([]);
@@ -2930,10 +3062,14 @@ export default function Colorwme() {
       setMe((m) => ({ pearls: m.pearls + 25 }));
       setCursor(null);
       if (type === "FINISHED") celebrate();
-      else setCount(3);
+      else {
+        setCount(3);
+        setApart(mode === "split");
+      }
     }
   });
   const { game, role, send, sendNow, online } = room;
+  useBuddy(room.solo && game ? game.code : null);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -2949,13 +3085,23 @@ export default function Colorwme() {
     if (!count) return undefined;
     const t = setTimeout(() => {
       setCount(count - 1);
-      if (count === 1) celebrate();
+      if (count === 1 && !apart) celebrate();
     }, 700);
     return () => clearTimeout(t);
-  }, [count, celebrate]);
+  }, [count, apart, celebrate]);
+  // Show both halves for a moment, then let them join
+  useEffect(() => {
+    if (count || !apart || currentScreenRef.current !== "REVEAL") return undefined;
+    const t = setTimeout(() => {
+      setApart(false);
+      later(celebrate, 1100);
+    }, 1300);
+    return () => clearTimeout(t);
+  }, [count, apart, celebrate, later]);
 
   // LOBBY_SETUP > MODE_SELECTION > CANVAS_SELECTION > GAMEPLAY > REVEAL, the same on both phones
   const currentScreen = game?.screen;
+  currentScreenRef.current = currentScreen;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentScreen]);
@@ -2971,8 +3117,9 @@ export default function Colorwme() {
   const playing = currentScreen === "GAMEPLAY";
   const modeDone = currentScreen === "REVEAL" && count === 0;
 
-  /* ----- Your blind canvas stays on this phone until you both reveal ----- */
-  const blindKey = game && activeMode === "blind" && activeCanvas ? `colorwme-blind:${game.code}:${game.round}:${activeCanvas}:${role}` : null;
+  /* ----- In Blind Duet and Split Canvas, your painting stays on this phone until you both reveal ----- */
+  const secret = activeMode === "blind" || activeMode === "split";
+  const blindKey = game && secret && activeCanvas ? `colorwme-${activeMode}:${game.code}:${game.round}:${activeCanvas}:${role}` : null;
   const [blind, setBlind] = useState({ key: null, fills: {} });
   useEffect(() => {
     if (blindKey && blind.key !== blindKey) setBlind({ key: blindKey, fills: load("sessionStorage", blindKey, {}) });
@@ -2984,10 +3131,11 @@ export default function Colorwme() {
   const blindCount = Object.keys(blindFills).length;
   const iAmReady = Boolean(game?.blind[role]?.ready);
   useEffect(() => {
-    if (playing && mode === "blind" && blind.key === blindKey) send("blindProgress", { count: blindCount });
-  }, [playing, mode, blind.key, blindKey, blindCount, online, send]);
+    if (playing && secret && blind.key === blindKey) send("blindProgress", { count: blindCount });
+  }, [playing, secret, blind.key, blindKey, blindCount, online, send]);
 
-  const fills = mode === "blind" ? blindFills : game?.fills || {};
+  const joined = useMemo(() => (game?.reveal ? { ...game.reveal.leader, ...game.reveal.guest } : null), [game?.reveal]);
+  const fills = mode === "split" && modeDone && joined ? joined : secret ? blindFills : game?.fills || {};
   const mySide = isLeader ? "left" : "right";
   const mySlots = mode === "split" ? sheet[mySide] : sheet.whole;
 
@@ -2998,7 +3146,7 @@ export default function Colorwme() {
   const { fill } = room;
   const paint = useCallback(
     (changes) => {
-      if (latest.current.mode !== "blind") {
+      if (latest.current.mode === "live") {
         fill(changes);
         return;
       }
@@ -3058,7 +3206,7 @@ export default function Colorwme() {
   // Tell your partner where your finger or mouse is, at most 20 times a second
   const lastMove = useRef(0);
   const point = (e) => {
-    if (!playing || mode === "blind") return;
+    if (!playing || secret) return;
     const down = e.type === "pointerdown";
     if (!down && Date.now() - lastMove.current < 50) return;
     lastMove.current = Date.now();
@@ -3070,7 +3218,8 @@ export default function Colorwme() {
   const total = mode === "blind" ? sheet.whole.length * 2 : mode === "split" ? sheet.half.length : sheet.whole.length;
   const painted = Object.values(fills);
   const yours = painted.filter((f) => f.by === role).length;
-  const theirs = mode === "blind" ? Math.min(game?.blind[mateRole]?.count || 0, sheet.whole.length) : painted.length - yours;
+  const mateTotal = mode === "split" ? sheet[isLeader ? "right" : "left"].length : sheet.whole.length;
+  const theirs = secret ? Math.min(game?.blind[mateRole]?.count || 0, mateTotal) : painted.length - yours;
   const percent = Math.round(((yours + theirs) / total) * 100);
   const full = yours + theirs >= total;
   const part = { [role]: yours, [mateRole]: theirs };
@@ -3126,6 +3275,7 @@ export default function Colorwme() {
         setMe={setMe}
         online={online}
         problem={room.problem}
+        onSolo={() => room.createSolo({ name: me.name.trim() || "Player", avatar: me.avatar || AVATARS[0] })}
         onCreate={() => room.create({ name: me.name, avatar: me.avatar })}
         onJoin={(code) => room.join(code, { name: me.name, avatar: me.avatar })}
         onRejoin={room.rejoin}
@@ -3143,6 +3293,7 @@ export default function Colorwme() {
     return frame(
       <PartyLobby
         key="lobby"
+        solo={room.solo}
         code={game.code}
         pearls={me.pearls}
         role={role}
@@ -3180,7 +3331,7 @@ export default function Colorwme() {
         progress={Object.fromEntries(
           Object.entries(game.progress).map(([id, p]) => {
             const s = sheetById(id);
-            return [id, Math.round(Math.max((p.split || 0) / s.half.length, (p.live || 0) / s.whole.length) * 100)];
+            return [id, Math.round(((p.live || 0) / s.whole.length) * 100)];
           }),
         )}
         mode={mode}
@@ -3215,6 +3366,7 @@ export default function Colorwme() {
           split: `Merged Masterpiece ✨ • 50/50 Mode • ${date}`,
           live: `Colorwme • Co-Op Brawl with ${mateName} 🎨 • ${date}`,
         }[mode],
+        signature: sheet.category === "Us" ? "D+S" : "",
       });
       const name = `colorwme-${slug(sheet.title)}-${slug(MODES[mode].name)}.jpg`;
       const result = await saveToPhone(url, name);
@@ -3229,7 +3381,7 @@ export default function Colorwme() {
   const NEED = 5;
   const myTotal = mySlots.length;
   const helper = iAmReady
-    ? `Waiting for ${mateName} to tap Reveal. ${theirs} of ${sheet.whole.length} spots painted.`
+    ? `Waiting for ${mateName} to tap Reveal. ${theirs} of ${mateTotal} spots painted.`
     : {
         blind:
           yours < NEED
@@ -3237,29 +3389,23 @@ export default function Colorwme() {
             : game.blind[mateRole].ready
               ? `${mateName} is ready to reveal! 👀`
               : `${mateName} can't see your page. Reveal when you're ready.`,
-        split: full
-          ? "Both halves are ready to merge."
-          : yours >= myTotal
-            ? `Your half is done. ${mateName} is still painting.`
-            : `You paint the ${mySide}, ${mateName} paints the other side. ${myTotal - yours} spots left for you.`,
+        split:
+          yours < NEED
+            ? `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! ` : ""}Paint ${NEED - yours} more ${NEED - yours === 1 ? "spot" : "spots"} to unlock the reveal.`
+            : `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! 👀 ` : ""}${yours >= myTotal ? "Your half is done! Tap Reveal." : `${myTotal - yours} spots left on your half.`}`,
         live: "One page, two brushes. Paint over each other if you dare.",
       }[mode];
   const statusOf = (r) =>
     (r === "leader" ? "👑 " : "") +
     (modeDone
       ? "Admiring it"
-      : mode === "blind"
+      : secret
         ? game.blind[r].ready
           ? "Ready to reveal"
-          : `${part[r]} of ${sheet.whole.length} in secret`
+          : `${part[r]} of ${r === role ? myTotal : mateTotal} in secret`
         : r === role && erasing
           ? "Erasing"
           : `${part[r]} painted`);
-  const halfLabel = (r) => (
-    <span className="max-w-[48%] truncate rounded-full px-2.5" style={{ background: COLORS[r].strong }}>
-      {r === role ? "Your half" : `${mateName}'s half`}
-    </span>
-  );
 
   return frame(
     <div key="game" className="cw-screen mx-auto w-full max-w-[1120px] flex-1 px-3 pt-3 sm:px-5 lg:pb-6">
@@ -3360,6 +3506,7 @@ export default function Colorwme() {
                 fills={fills}
                 onTap={playing ? tap : undefined}
                 split={mode === "split"}
+                apart={mode === "split" && modeDone && apart}
                 merged={mode === "split" && modeDone}
                 mySide={mySide}
                 label={`${sheet.title}. Tap a shape to color it.`}
@@ -3367,10 +3514,26 @@ export default function Colorwme() {
             )}
 
             {mode === "split" && !modeDone && (
-              <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-between px-2 text-[14px] font-bold text-white">
-                {halfLabel("leader")}
-                {halfLabel("guest")}
-              </div>
+              <>
+                <span
+                  className={`pointer-events-none absolute top-2 rounded-full px-2.5 text-[14px] font-bold text-white ${isLeader ? "left-2" : "right-2"}`}
+                  style={{ background: COLORS[role].strong }}
+                >
+                  Your half
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setNotice(`No peeking! ${mateName}'s half is a secret until the reveal 🙈`)}
+                  className={`absolute inset-y-0 flex w-1/2 flex-col items-center justify-center gap-2 border-[#3a1c3c] p-3 text-center leading-tight ${isLeader ? "right-0 border-l-[3px]" : "left-0 border-r-[3px]"}`}
+                  style={{ background: `repeating-linear-gradient(45deg, ${COLORS[mateRole].soft} 0 16px, ${PAPER} 16px 32px)` }}
+                >
+                  <span className="cw-wobble flex max-w-full flex-col items-center gap-1 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-3 py-2">
+                    <EyeOff size={28} strokeWidth={2.6} aria-hidden="true" />
+                    <b className="max-w-full truncate">{mateName}'s half</b>
+                    <span className="text-[14px]">{game.blind[mateRole].ready ? "Ready to reveal!" : `${theirs} of ${mateTotal} painted`}</span>
+                  </span>
+                </button>
+              </>
             )}
 
             {/* Your partner's brush, taps and reactions */}
@@ -3421,7 +3584,7 @@ export default function Colorwme() {
               <>
                 {mode !== "blind" && (
                   <p className="m-0 w-full font-bold">
-                    {mode === "split" ? "Two halves, one picture." : `Finished together! You painted ${yours}, ${mateName} painted ${theirs}.`} +25
+                    {mode === "split" ? "Two halves, one picture. 💕" : `Finished together! You painted ${yours}, ${mateName} painted ${theirs}.`} +25
                     pearls
                   </p>
                 )}
@@ -3447,7 +3610,7 @@ export default function Colorwme() {
                   </button>
                 ) : (
                   <>
-                    {mode === "blind" && (
+                    {secret && (
                       <button
                         type="button"
                         disabled={yours < NEED}
@@ -3455,11 +3618,6 @@ export default function Colorwme() {
                         className={`${BTN} flex-1 bg-[#3a1c3c] text-white`}
                       >
                         <Eye size={19} aria-hidden="true" /> Reveal!
-                      </button>
-                    )}
-                    {mode === "split" && (
-                      <button type="button" disabled={!full} onClick={() => send("finish")} className={`${BTN} flex-1 bg-[#3a1c3c] text-white`}>
-                        <Heart size={19} aria-hidden="true" /> Merge
                       </button>
                     )}
                     <button type="button" onClick={finishMyPart} disabled={yours >= myTotal} className={`${BTN} flex-1 bg-[#ffcfba]`}>
@@ -3529,7 +3687,7 @@ export default function Colorwme() {
             <div className="mt-1 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={!modeDone || saving}
+                disabled={!modeDone || apart || saving}
                 onClick={saveJpg}
                 className={`${BIG_BTN} !bg-[#ffe08a] whitespace-nowrap !px-1 !text-[15.5px] !text-[#3a1c3c]`}
               >
@@ -3639,7 +3797,7 @@ const CSS = `
 .cw-region { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .cw-region:focus-visible { stroke: ${FOCUS}; stroke-width: 5; }
 @media (hover: hover) { .cw-region:hover { stroke-width: 4; } }
-.cw-half { transition: transform .7s cubic-bezier(.5, 1.6, .5, 1); }
+.cw-half { transition: transform 1.3s cubic-bezier(.6, 0, .25, 1.12); }
 .cw-grow { transition: width .3s; }
 .cw-press { transition: transform .12s; }
 .cw-press:active { transform: scale(.86); }

@@ -37,6 +37,13 @@ A coloring game for two phones. One small server (`server.js`) runs the lobbies 
 - After 15 quiet minutes the server goes to sleep. The next visit takes about a minute to wake it.
 - Sleeping, restarting or updating the server ends open lobbies. Save pictures you want to keep.
 
+## Updating it later
+
+1. Unzip the new `colorwme.zip`.
+2. In your GitHub repository, click **Add file** > **Upload files**.
+3. Drag in everything inside the `colorwme` folder, including `src`, and click **Commit changes**. New files replace the old ones.
+4. Render rebuilds by itself in a few minutes. Open lobbies end when it does.
+
 ## Try it at home first (optional)
 
 You need Node.js 20.19 or newer from nodejs.org. In a terminal, inside the `colorwme` folder:
@@ -51,7 +58,7 @@ It prints two addresses. Open the **On the same Wi-Fi** one on both phones. The 
 
 At home the address is not secure (http), so phones block the share menu. Read the code out loud instead of sharing the link, and press and hold a finished picture to save it. Both work normally once the app is online.
 
-To test alone, open the address in a normal window and in a private window.
+To test alone, tap **Play solo with Buddy** on the first screen.
 
 ## Using Vercel too (optional, not needed)
 
@@ -65,5 +72,6 @@ Don't run `server.js` itself on Vercel. Lobbies live in the server's memory, and
 ## Files
 
 - `server.js`: lobbies, chat and syncing
-- `src/Colorwme.jsx`: the whole app
+- `src/Colorwme.jsx`: the app and most of the sheets
+- `src/usSheets.js`: the six "Us" sheets, traced from your own drawings
 - `src/main.jsx`, `src/index.css`, `index.html`, `vite.config.js`, `package.json`: setup you can leave alone

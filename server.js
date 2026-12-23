@@ -10,9 +10,12 @@
 
 import { randomInt, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import express from "express";
 import { Server } from "socket.io";
 
@@ -23,6 +26,22 @@ const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
 const app = express();
 app.set("trust proxy", 1);
 app.get("/health", (_req, res) => res.send("ok"));
+
+// The drawings make the app's code file large, so send it compressed: about a third of the size.
+// Each file is compressed once and kept. The names change with every build, so phones can keep them too.
+const squeeze = promisify(gzip);
+const squeezed = new Map();
+app.get("/assets/:file", async (req, res, next) => {
+  const { file } = req.params;
+  if (!/^[\w-]+\.(js|css)$/.test(file) || !req.acceptsEncodings("gzip")) return next();
+  try {
+    if (!squeezed.has(file)) squeezed.set(file, await squeeze(await readFile(path.join(DIST, "assets", file))));
+    res.set({ "Content-Encoding": "gzip", Vary: "Accept-Encoding", "Cache-Control": "public, max-age=31536000, immutable" });
+    res.type(path.extname(file)).send(squeezed.get(file));
+  } catch {
+    next();
+  }
+});
 app.use(express.static(DIST));
 
 const http = createServer(app);

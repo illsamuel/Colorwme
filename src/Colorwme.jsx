@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
-import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY } from "./usSheets.js";
+import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY, ROYAL_CHRISTMAS } from "./usSheets.js";
+import { STORYBOOK_NOOK, FOREST_CREEK, TRIM_THE_TREE, COCOA_BUDDIES, SPACE_SMORES } from "./moreSheets.js";
 import {
   Check,
   ChevronLeft,
@@ -1405,12 +1406,18 @@ const autoFill = (slot, by) => ({
  * then add one line here. sky = the background color used on its card.        */
 
 const LIBRARY = [
+  { id: "royal-christmas", title: "Royal Christmas", emoji: "👑", category: "Us", note: "New", sky: "#8a86cf", art: ROYAL_CHRISTMAS },
   { id: "potty-party", title: "Potty Party", emoji: "💩", category: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
   { id: "moonlit-walk", title: "Moonlit Walk", emoji: "🌙", category: "Us", note: "New", sky: "#b9a9e8", art: MOONLIT_WALK },
   { id: "pizza-picnic", title: "Pizza Picnic", emoji: "🍕", category: "Us", note: "New", sky: "#ffc08a", art: PIZZA_PICNIC },
   { id: "dumpster-date", title: "Dumpster Date", emoji: "🗑️", category: "Us", note: "New", sky: "#9ccbe8", art: DUMPSTER_DATE },
   { id: "game-night", title: "Game Night", emoji: "🎮", category: "Us", note: "New", sky: "#f5a9c9", art: GAME_NIGHT },
   { id: "our-swing", title: "Our Swing", emoji: "🌳", category: "Us", note: "New", sky: "#cfe09a", art: OUR_SWING },
+  { id: "trim-the-tree", title: "Trim the Tree", emoji: "🎄", category: "Winter", note: "New", sky: "#8a86cf", art: TRIM_THE_TREE },
+  { id: "cocoa-buddies", title: "Cocoa Buddies", emoji: "☕", category: "Winter", note: "New", sky: "#b9a9e8", art: COCOA_BUDDIES },
+  { id: "space-smores", title: "Space S'mores", emoji: "🔥", category: "Space", note: "New", sky: "#8a86cf", art: SPACE_SMORES },
+  { id: "forest-creek", title: "Forest Creek", emoji: "🦌", category: "Nature", note: "New", sky: "#ffc08a", art: FOREST_CREEK },
+  { id: "storybook-nook", title: "Storybook Nook", emoji: "🦉", category: "Cozy", note: "New", sky: "#fff1dc", art: STORYBOOK_NOOK },
   { id: "capy-spring", title: "Capybara Hot Spring", emoji: "♨️", category: "Funny Animals", sky: "#ffc08a", art: CAPY_SPRING },
   { id: "astro-capy", title: "Astro Capybara", emoji: "🚀", category: "Space", note: "New", sky: "#8a86cf", art: ASTRO_CAPY },
   { id: "dj-duck", title: "DJ Duck", emoji: "🎧🦆", category: "Funny Animals", sky: "#f9bfd3", art: DJ_DUCK },
@@ -1432,6 +1439,7 @@ const LIBRARY = [
 const CATEGORIES = [
   ["Us", "❤️"],
   ["All Sheets", ""],
+  ["Winter", "⛄"],
   ["Space", "🚀"],
   ["Nature", "🌲"],
   ["Funny Animals", "🦦"],
@@ -1986,7 +1994,14 @@ function useRoom(onEvent) {
  * Buddy joins your lobby through the same server as a real player would, so
  * everything you try alone behaves like it will with two phones. */
 
-const BUDDY_CHATS = ["Hehe okay! 🦝", "Ooh, nice one", "I'm just a practice buddy, but I love it", "Beep boop 🎨"];
+const BUDDY_CHATS = [
+  "Hehe okay! 🦝",
+  "Ooh, nice one",
+  "I'm just a practice buddy, but I love it",
+  "Beep boop 🎨",
+  "Samuel is the best!",
+  "Samuel made me to keep you company!",
+];
 
 function useBuddy(code) {
   useEffect(() => {

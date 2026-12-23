@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
-import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY, ROYAL_CHRISTMAS } from "./usSheets.js";
+import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY, ROYAL_CHRISTMAS, SNUGGLE_BENCH } from "./usSheets.js";
 import { STORYBOOK_NOOK, FOREST_CREEK, TRIM_THE_TREE, COCOA_BUDDIES, SPACE_SMORES } from "./moreSheets.js";
+import { LOVE_GONDOLA, SEWAGE_SPA, CAMP_POOPY, FLUSH_VORTEX } from "./poopySheets.js";
 import {
   Check,
   ChevronLeft,
@@ -1406,8 +1407,14 @@ const autoFill = (slot, by) => ({
  * then add one line here. sky = the background color used on its card.        */
 
 const LIBRARY = [
+  { id: "snuggle-bench", title: "Snuggle Bench", emoji: "🐭", category: "Us", note: "New", sky: "#8a86cf", art: SNUGGLE_BENCH },
+  // "also" lists a sheet in a second category
+  { id: "love-gondola", title: "Love Gondola", emoji: "🛶", category: "My Poopy", also: "Us", note: "New", sky: "#8a86cf", art: LOVE_GONDOLA },
+  { id: "sewage-spa", title: "VIP Sewage Spa", emoji: "🥒", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: SEWAGE_SPA },
+  { id: "camp-poopy", title: "Camp Poopy", emoji: "⛺", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: CAMP_POOPY },
+  { id: "flush-vortex", title: "Flush Vortex", emoji: "🌀", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: FLUSH_VORTEX },
+  { id: "potty-party", title: "Potty Party", emoji: "💩", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
   { id: "royal-christmas", title: "Royal Christmas", emoji: "👑", category: "Us", note: "New", sky: "#8a86cf", art: ROYAL_CHRISTMAS },
-  { id: "potty-party", title: "Potty Party", emoji: "💩", category: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
   { id: "moonlit-walk", title: "Moonlit Walk", emoji: "🌙", category: "Us", note: "New", sky: "#b9a9e8", art: MOONLIT_WALK },
   { id: "pizza-picnic", title: "Pizza Picnic", emoji: "🍕", category: "Us", note: "New", sky: "#ffc08a", art: PIZZA_PICNIC },
   { id: "dumpster-date", title: "Dumpster Date", emoji: "🗑️", category: "Us", note: "New", sky: "#9ccbe8", art: DUMPSTER_DATE },
@@ -1438,6 +1445,7 @@ const LIBRARY = [
 
 const CATEGORIES = [
   ["Us", "❤️"],
+  ["My Poopy", "💩"],
   ["All Sheets", ""],
   ["Winter", "⛄"],
   ["Space", "🚀"],
@@ -2585,10 +2593,13 @@ function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate,
 
   const words = query.trim().toLowerCase();
   const shown = SHEETS.filter(
-    (s) => (category === "All Sheets" || s.category === category) && (!words || `${s.title} ${s.category}`.toLowerCase().includes(words)),
+    (s) =>
+      (category === "All Sheets" || s.category === category || s.also === category) &&
+      (!words || `${s.title} ${s.category} ${s.also ?? ""}`.toLowerCase().includes(words)),
   );
-  const groups = CATEGORIES.filter(([name]) => name !== "All Sheets")
-    .map(([name, emoji]) => ({ name, emoji, sheets: shown.filter((s) => s.category === name) }))
+  // All Sheets shows each sheet once, under its main category
+  const groups = CATEGORIES.filter(([name]) => name !== "All Sheets" && (category === "All Sheets" || name === category))
+    .map(([name, emoji]) => ({ name, emoji, sheets: category === name ? shown : shown.filter((s) => s.category === name) }))
     .filter((g) => g.sheets.length);
   const sheet = chosen && sheetById(chosen);
   const agreed = Boolean(chosen) && vote === chosen;
@@ -2833,7 +2844,8 @@ async function makeKeepsake({ pictures, heading, footer, signature }) {
   const names = duo ? 110 : 0;
   const canvas = document.createElement("canvas");
   canvas.width = edge + pictures.length * (artW + edge);
-  canvas.height = top + artH + names + 210;
+  const tall = signature?.length > 1 ? 50 : 0; // room for a two-line signature
+  canvas.height = top + artH + names + 210 + tall;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = KEEPSAKE_BG;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2889,11 +2901,14 @@ async function makeKeepsake({ pictures, heading, footer, signature }) {
     ctx.stroke();
     if (duo) write(p.title, x + artW / 2, top + artH + 70, 64, "Mali", p.color, artW);
   }
-  const base = canvas.height - 105;
+  const base = canvas.height - 105 - tall / 2;
   const room = canvas.width - edge * 2;
   if (signature) {
-    write(footer, edge, base, 62, "Mali", INK, room - 330, 0);
-    write(signature, canvas.width - edge, base, 120, "Gluten", INK, 270, 1);
+    const [initials, pet] = signature;
+    const right = canvas.width - edge;
+    write(footer, edge, base, 62, "Mali", INK, room - (pet ? 440 : 330), 0);
+    write(initials, right, pet ? base - 32 : base, 120, "Gluten", INK, 270, 1);
+    if (pet) write(pet, right, base + 56, 60, "Gluten", INK, 390, 1);
   } else write(footer, canvas.width / 2, base, 62, "Mali", INK, room);
   return canvas.toDataURL("image/jpeg", 0.95);
 }
@@ -3381,7 +3396,7 @@ export default function Colorwme() {
           split: `Merged Masterpiece ✨ • 50/50 Mode • ${date}`,
           live: `Colorwme • Co-Op Brawl with ${mateName} 🎨 • ${date}`,
         }[mode],
-        signature: sheet.category === "Us" ? "D+S" : "",
+        signature: { Us: ["D+S"], "My Poopy": ["D+S", "My Poopy ❤️"] }[sheet.category],
       });
       const name = `colorwme-${slug(sheet.title)}-${slug(MODES[mode].name)}.jpg`;
       const result = await saveToPhone(url, name);

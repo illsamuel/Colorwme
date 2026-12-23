@@ -73,6 +73,7 @@ Don't run `server.js` itself on Vercel. Lobbies live in the server's memory, and
 
 - `server.js`: lobbies, chat and syncing
 - `src/Colorwme.jsx`: the app and most of the sheets
-- `src/usSheets.js`: the seven "Us" sheets, traced from your own drawings
+- `src/usSheets.js`: eight sheets (seven "Us" and Potty Party), traced from your own drawings
 - `src/moreSheets.js`: five more sheets traced from your drawings (Winter, Space, Nature, Cozy)
+- `src/poopySheets.js`: four "My Poopy" sheets, which also show up in "Us"
 - `src/main.jsx`, `src/index.css`, `index.html`, `vite.config.js`, `package.json`: setup you can leave alone

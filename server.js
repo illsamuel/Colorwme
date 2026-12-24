@@ -55,8 +55,8 @@ const io = new Server(http, {
 const MODES = ["blind", "split", "live"];
 const isSecret = (mode) => mode === "blind" || mode === "split"; // painted privately until both tap Reveal
 const BRUSHES = ["solid", "crayon", "dots", "hearts"];
-const EMOJI = ["❤️", "🎉", "🌟"];
-const AVATARS = ["🐹", "🦆", "👽", "🦝", "🐰", "🐱"];
+const EMOJI = ["🔥", "🥰", "❤️", "👀", "💩"];
+const AVATARS = ["🐹", "💩", "👽", "🦝", "🐰", "🐱"];
 const HOUR = 60 * 60 * 1000;
 
 const cleanText = (v, max) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -292,7 +292,7 @@ io.on("connection", (socket) => {
       r.players.guest = player;
       sit(r, "guest");
       io.to(r.code).emit("PLAYER_JOINED", { role, name: player.name, avatar: player.avatar });
-      say(r, "system", `${player.name} joined! 🎉`);
+      say(r, "system", `${player.name} joined!`);
       reply({ code: r.code, token: player.token, role });
       sync(r);
     },

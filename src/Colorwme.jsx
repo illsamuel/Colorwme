@@ -1,27 +1,46 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
-import { GAME_NIGHT, OUR_SWING, DUMPSTER_DATE, PIZZA_PICNIC, MOONLIT_WALK, POTTY_PARTY, ROYAL_CHRISTMAS, SNUGGLE_BENCH } from "./usSheets.js";
-import { STORYBOOK_NOOK, FOREST_CREEK, TRIM_THE_TREE, COCOA_BUDDIES, SPACE_SMORES } from "./moreSheets.js";
+import {
+  GAME_NIGHT,
+  OUR_SWING,
+  DUMPSTER_DATE,
+  PIZZA_PICNIC,
+  MOONLIT_WALK,
+  POTTY_PARTY,
+  ROYAL_CHRISTMAS,
+  SNUGGLE_BENCH,
+  HOT_SPRING_KISSES,
+} from "./usSheets.js";
+import { STORYBOOK_NOOK, FOREST_CREEK, TRIM_THE_TREE, COCOA_BUDDIES, SPACE_SMORES, SNOW_DAY_WAVE, SANTAS_WORKSHOP } from "./moreSheets.js";
 import { LOVE_GONDOLA, SEWAGE_SPA, CAMP_POOPY, FLUSH_VORTEX } from "./poopySheets.js";
+import { COVER_COLORS, COVER_SHEET } from "./cover.js";
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronUp,
   Eraser,
   Eye,
   EyeOff,
   Heart,
+  Images,
   MessageCircle,
+  Minimize2,
+  Palette as PaletteIcon,
   Plus,
   RotateCcw,
   Search,
   Send,
   Share2,
+  Shuffle,
+  SmilePlus,
+  Trash2,
   Undo2,
   Wand2,
   Wifi,
   WifiOff,
   X,
+  ZoomIn,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ *
@@ -1332,9 +1351,63 @@ const ROOFTOP_RATS = [
 /* ---------- Colors, brushes, modes ---------- */
 
 const PALETTES = [
-  { name: "Sunset Garden", colors: ["#ff9e8a", "#ffc08a", "#ffe08a", "#cfe09a", "#8fd0b4", "#9ccbe8", "#b9a9e8", "#f5a9c9", "#c99b7a", "#fff1dc"] },
-  { name: "Moonlit Onsen", colors: ["#6f7fc4", "#8aa6de", "#a8d3e6", "#7fbfb8", "#c3b4ea", "#e6b7dd", "#f7dca0", "#f2a48f", "#8c7a9e", "#eef0fb"] },
+  {
+    name: "Everyday",
+    colors: ["#e8505b", "#f58b45", "#ffd24a", "#7cc95f", "#2f8a55", "#6cc3ee", "#3f74d1", "#8a5fc7", "#f58bb8", "#8f5b3a", "#3d3845", "#ffffff"],
+  },
+  {
+    name: "Sunset Garden",
+    colors: ["#ff9e8a", "#ffc08a", "#ffe08a", "#cfe09a", "#8fd0b4", "#9ccbe8", "#b9a9e8", "#f5a9c9", "#c99b7a", "#fff1dc"],
+  },
+  {
+    name: "Moonlit Onsen",
+    colors: ["#6f7fc4", "#8aa6de", "#a8d3e6", "#7fbfb8", "#c3b4ea", "#e6b7dd", "#f7dca0", "#f2a48f", "#8c7a9e", "#eef0fb"],
+  },
   { name: "Berry Picnic", colors: ["#e8718d", "#f59bb0", "#ffd0d6", "#c06fa8", "#9a86d8", "#a9cf8c", "#6fb08a", "#ffd37a", "#b5805f", "#fff6ea"] },
+  {
+    name: "Soft Pastels",
+    colors: ["#ffc9c9", "#ffdcc2", "#fff2c2", "#dff2c8", "#c8efdc", "#c6ecf2", "#c9dcfa", "#d7cffa", "#eccdf5", "#fbcfe2", "#efe2d6", "#e3e3ec"],
+  },
+  {
+    name: "Skin Tones",
+    colors: ["#ffe3d1", "#fbd0b0", "#f0b98d", "#dda277", "#c68658", "#a96c43", "#87522f", "#663a22", "#4a2a1b", "#f7b3a8", "#e07a7d", "#b5475a"],
+  },
+  {
+    name: "Hair & Fur",
+    colors: ["#f3dc9b", "#dcae62", "#d9773c", "#9c4a2c", "#b08257", "#7d5334", "#523627", "#38303a", "#5f5b6b", "#938f9b", "#cfccd6", "#f7ead6"],
+  },
+  {
+    name: "Forest Walk",
+    colors: ["#dfe8a6", "#a9cf6a", "#6fae58", "#3f8550", "#2a5d45", "#8a9a4b", "#8b6a47", "#5f4630", "#b3a99a", "#7fb6c9", "#d9673f", "#f2c14e"],
+  },
+  {
+    name: "Ocean Day",
+    colors: ["#d7f2f2", "#9be0de", "#4fc1c4", "#2a93a8", "#2b6ca3", "#274b82", "#7d8fb3", "#f7e3b5", "#eec58a", "#ffc2ad", "#ff8f70", "#f9f9f4"],
+  },
+  {
+    name: "Night Sky",
+    colors: ["#1f2350", "#343a7a", "#5650a3", "#7d6cc8", "#b39be6", "#e3b6e8", "#f58fb5", "#ffb07a", "#ffe48a", "#cfe6ff", "#5f86c9", "#f6f2ff"],
+  },
+  {
+    name: "Snack Time",
+    colors: ["#e2492f", "#ffc53a", "#d99a4e", "#f3d3a0", "#8fc44f", "#5a8a3a", "#5d3524", "#9b6b43", "#fff3dc", "#b8375f", "#7a4a8f", "#4fa8d8"],
+  },
+  {
+    name: "Candy Shop",
+    colors: ["#ff5fa2", "#ff9ccb", "#ffd1e6", "#ff7a6b", "#ffb25e", "#fff07a", "#b8f08a", "#6fe3c0", "#7fdcff", "#8fa6ff", "#c79bff", "#ffffff"],
+  },
+  {
+    name: "Christmas",
+    colors: ["#c8323c", "#8f1f2e", "#f0616a", "#1f6b45", "#3f9960", "#a6d3a0", "#e3b23c", "#ffe39a", "#f7f3ea", "#b9d9ea", "#6d92b8", "#80563a"],
+  },
+  {
+    name: "Retro",
+    colors: ["#d8573c", "#ee9b3f", "#f2cf63", "#8fa66a", "#3f7f78", "#2f4f5f", "#f3e6c8", "#c98a6b", "#7d4a3c", "#e8a9a0", "#9fb9b3", "#5c4a6b"],
+  },
+  {
+    name: "My Poopy",
+    colors: ["#5b3a24", "#7d5232", "#a06f45", "#c2935f", "#dfbd8d", "#f4e2c4", "#f28fb1", "#ffd76a", "#8fd3e8", "#4f9fd0", "#9be0c0", "#f8f8fb"],
+  },
 ];
 
 const BRUSHES = [
@@ -1345,25 +1418,27 @@ const BRUSHES = [
 ];
 
 const REACTIONS = [
-  ["❤️", "Send love"],
-  ["🎉", "Send a cheer"],
-  ["🌟", "Send a star"],
+  ["🔥", "Send fire"],
+  ["🥰", "Send love"],
+  ["❤️", "Send a heart"],
+  ["👀", "Send eyes"],
+  ["💩", "Send a poop"],
 ];
 
 const MODES = {
   blind: {
     name: "Blind Duet",
     sub: "Reveal Mode",
-    about: "Paint the same sheet in secret, then reveal both together! 🤫",
-    tag: "💕 Couples Favorite",
+    about: "Paint the same sheet in secret, then reveal both together!",
+    tag: "Couples Favorite",
   },
   split: {
     name: "Split Canvas",
     sub: "50/50 Mode",
-    about: "Each color one half in secret, then watch the halves join! ✂️",
+    about: "Each color one half in secret, then watch the halves join!",
     tag: "Left vs Right",
   },
-  live: { name: "Co-Op Brawl", sub: "Live Canvas", about: "Color the exact same sheet in real-time together! 🎨", tag: "Live Combos" },
+  live: { name: "Co-Op Brawl", sub: "Live Canvas", about: "Color the exact same sheet in real-time together!", tag: "Live Combos" },
 };
 
 const LIKES = {
@@ -1407,54 +1482,77 @@ const autoFill = (slot, by) => ({
  * then add one line here. sky = the background color used on its card.        */
 
 const LIBRARY = [
-  { id: "snuggle-bench", title: "Snuggle Bench", emoji: "🐭", category: "Us", note: "New", sky: "#8a86cf", art: SNUGGLE_BENCH },
+  { id: "hot-spring-kisses", title: "Hot Spring Kisses", category: "Us", note: "New", sky: "#ffc08a", art: HOT_SPRING_KISSES },
+  { id: "snuggle-bench", title: "Snuggle Bench", category: "Us", group: "Rats", note: "New", sky: "#8a86cf", art: SNUGGLE_BENCH },
   // "also" lists a sheet in a second category
-  { id: "love-gondola", title: "Love Gondola", emoji: "🛶", category: "My Poopy", also: "Us", note: "New", sky: "#8a86cf", art: LOVE_GONDOLA },
-  { id: "sewage-spa", title: "VIP Sewage Spa", emoji: "🥒", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: SEWAGE_SPA },
-  { id: "camp-poopy", title: "Camp Poopy", emoji: "⛺", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: CAMP_POOPY },
-  { id: "flush-vortex", title: "Flush Vortex", emoji: "🌀", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: FLUSH_VORTEX },
-  { id: "potty-party", title: "Potty Party", emoji: "💩", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
-  { id: "royal-christmas", title: "Royal Christmas", emoji: "👑", category: "Us", note: "New", sky: "#8a86cf", art: ROYAL_CHRISTMAS },
-  { id: "moonlit-walk", title: "Moonlit Walk", emoji: "🌙", category: "Us", note: "New", sky: "#b9a9e8", art: MOONLIT_WALK },
-  { id: "pizza-picnic", title: "Pizza Picnic", emoji: "🍕", category: "Us", note: "New", sky: "#ffc08a", art: PIZZA_PICNIC },
-  { id: "dumpster-date", title: "Dumpster Date", emoji: "🗑️", category: "Us", note: "New", sky: "#9ccbe8", art: DUMPSTER_DATE },
-  { id: "game-night", title: "Game Night", emoji: "🎮", category: "Us", note: "New", sky: "#f5a9c9", art: GAME_NIGHT },
-  { id: "our-swing", title: "Our Swing", emoji: "🌳", category: "Us", note: "New", sky: "#cfe09a", art: OUR_SWING },
-  { id: "trim-the-tree", title: "Trim the Tree", emoji: "🎄", category: "Winter", note: "New", sky: "#8a86cf", art: TRIM_THE_TREE },
-  { id: "cocoa-buddies", title: "Cocoa Buddies", emoji: "☕", category: "Winter", note: "New", sky: "#b9a9e8", art: COCOA_BUDDIES },
-  { id: "space-smores", title: "Space S'mores", emoji: "🔥", category: "Space", note: "New", sky: "#8a86cf", art: SPACE_SMORES },
-  { id: "forest-creek", title: "Forest Creek", emoji: "🦌", category: "Nature", note: "New", sky: "#ffc08a", art: FOREST_CREEK },
-  { id: "storybook-nook", title: "Storybook Nook", emoji: "🦉", category: "Cozy", note: "New", sky: "#fff1dc", art: STORYBOOK_NOOK },
-  { id: "capy-spring", title: "Capybara Hot Spring", emoji: "♨️", category: "Funny Animals", sky: "#ffc08a", art: CAPY_SPRING },
-  { id: "astro-capy", title: "Astro Capybara", emoji: "🚀", category: "Space", note: "New", sky: "#8a86cf", art: ASTRO_CAPY },
-  { id: "dj-duck", title: "DJ Duck", emoji: "🎧🦆", category: "Funny Animals", sky: "#f9bfd3", art: DJ_DUCK },
-  { id: "forest-river", title: "Hidden Forest River", emoji: "🌲", category: "Nature", note: "Popular", sky: "#bfe0f0", art: FOREST_RIVER },
-  { id: "alien-tea", title: "Alien Tea Party", emoji: "👽", category: "Space", sky: "#7f8fd0", art: ALIEN_TEA },
-  { id: "treehouse", title: "Cozy Treehouse", emoji: "🏡", category: "Cozy", sky: "#ffd9a8", art: TREEHOUSE },
-  { id: "camping", title: "Starlight Camping", emoji: "🏕️", category: "Nature", sky: "#8a86cf", art: CAMPING },
-  { id: "cloud-castle", title: "Dreamy Cloud Castle", emoji: "✨", category: "Cozy", sky: "#fbd3df", art: CLOUD_CASTLE },
-  { id: "midnight-snack", title: "Midnight Snack", emoji: "🍕", category: "Raccoons", note: "New", sky: "#8a86cf", art: MIDNIGHT_SNACK },
-  { id: "pancake-raccoon", title: "Pancake Raccoon", emoji: "🥞", category: "Raccoons", note: "New", sky: "#ffe9b8", art: PANCAKE_RACCOON },
-  { id: "rainy-cat", title: "Rainy Day Cat", emoji: "🌧️", category: "Cats", note: "New", sky: "#b9a9e8", art: RAINY_CAT },
-  { id: "boba-cats", title: "Boba Cats", emoji: "🧋", category: "Cats", note: "New", sky: "#f9bfd3", art: BOBA_CATS },
-  { id: "rat-king", title: "The Rat King", emoji: "👑", category: "Rats", note: "New", sky: "#b9a9e8", art: RAT_KING },
-  { id: "rat-queen", title: "The Rat Queen", emoji: "🌹", category: "Rats", note: "New", sky: "#ffc9b0", art: RAT_QUEEN },
-  { id: "cheese-date", title: "Cheese Date", emoji: "🧀", category: "Rats", note: "New", sky: "#f9bfd3", art: CHEESE_DATE },
-  { id: "rooftop-rats", title: "Rooftop Rats", emoji: "🌙", category: "Rats", note: "New", sky: "#7f8fd0", art: ROOFTOP_RATS },
+  { id: "love-gondola", title: "Love Gondola", category: "My Poopy", also: "Us", note: "New", sky: "#8a86cf", art: LOVE_GONDOLA },
+  { id: "sewage-spa", title: "VIP Sewage Spa", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: SEWAGE_SPA },
+  { id: "camp-poopy", title: "Camp Poopy", category: "My Poopy", also: "Us", note: "New", sky: "#ffc08a", art: CAMP_POOPY },
+  { id: "flush-vortex", title: "Flush Vortex", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: FLUSH_VORTEX },
+  { id: "potty-party", title: "Potty Party", category: "My Poopy", also: "Us", note: "New", sky: "#9ccbe8", art: POTTY_PARTY },
+  { id: "royal-christmas", title: "Royal Christmas", category: "Us", group: "Rats", note: "New", sky: "#8a86cf", art: ROYAL_CHRISTMAS },
+  { id: "moonlit-walk", title: "Moonlit Walk", category: "Us", group: "Raccoons", note: "New", sky: "#b9a9e8", art: MOONLIT_WALK },
+  { id: "pizza-picnic", title: "Pizza Picnic", category: "Us", group: "Raccoons", note: "New", sky: "#ffc08a", art: PIZZA_PICNIC },
+  { id: "dumpster-date", title: "Dumpster Date", category: "Us", group: "Raccoons", note: "New", sky: "#9ccbe8", art: DUMPSTER_DATE },
+  { id: "game-night", title: "Game Night", category: "Us", group: "Rats", note: "New", sky: "#f5a9c9", art: GAME_NIGHT },
+  { id: "our-swing", title: "Our Swing", category: "Us", group: "Rats", note: "New", sky: "#cfe09a", art: OUR_SWING },
+  { id: "snow-day", title: "Snow Day", category: "Winter", also: "Us", note: "New", sky: "#9ccbe8", art: SNOW_DAY_WAVE },
+  { id: "reindeer-stable", title: "Reindeer Stable", category: "Winter", note: "New", sky: "#8a86cf", art: SANTAS_WORKSHOP },
+  { id: "trim-the-tree", title: "Trim the Tree", category: "Winter", note: "New", sky: "#8a86cf", art: TRIM_THE_TREE },
+  { id: "cocoa-buddies", title: "Cocoa Buddies", category: "Winter", note: "New", sky: "#b9a9e8", art: COCOA_BUDDIES },
+  { id: "space-smores", title: "Space S'mores", category: "Space", note: "New", sky: "#8a86cf", art: SPACE_SMORES },
+  { id: "forest-creek", title: "Forest Creek", category: "Nature", note: "New", sky: "#ffc08a", art: FOREST_CREEK },
+  { id: "storybook-nook", title: "Storybook Nook", category: "Cozy", note: "New", sky: "#fff1dc", art: STORYBOOK_NOOK },
+  // "old: true" tucks a sheet away: it only shows under Old. Delete it to bring the sheet back.
+  { id: "capy-spring", old: true, title: "Capybara Hot Spring", category: "Funny Animals", sky: "#ffc08a", art: CAPY_SPRING },
+  { id: "astro-capy", title: "Astro Capybara", category: "Space", note: "New", sky: "#8a86cf", art: ASTRO_CAPY },
+  { id: "dj-duck", old: true, title: "DJ Duck", category: "Funny Animals", sky: "#f9bfd3", art: DJ_DUCK },
+  {
+    id: "forest-river",
+    old: true,
+    title: "Hidden Forest River",
+
+    category: "Nature",
+    note: "Popular",
+    sky: "#bfe0f0",
+    art: FOREST_RIVER,
+  },
+  { id: "alien-tea", old: true, title: "Alien Tea Party", category: "Space", sky: "#7f8fd0", art: ALIEN_TEA },
+  { id: "treehouse", old: true, title: "Cozy Treehouse", category: "Cozy", sky: "#ffd9a8", art: TREEHOUSE },
+  { id: "camping", old: true, title: "Starlight Camping", category: "Nature", sky: "#8a86cf", art: CAMPING },
+  { id: "cloud-castle", old: true, title: "Dreamy Cloud Castle", category: "Cozy", sky: "#fbd3df", art: CLOUD_CASTLE },
+  { id: "midnight-snack", old: true, title: "Midnight Snack", category: "Raccoons", note: "New", sky: "#8a86cf", art: MIDNIGHT_SNACK },
+  {
+    id: "pancake-raccoon",
+    old: true,
+    title: "Pancake Raccoon",
+
+    category: "Raccoons",
+    note: "New",
+    sky: "#ffe9b8",
+    art: PANCAKE_RACCOON,
+  },
+  { id: "rainy-cat", old: true, title: "Rainy Day Cat", category: "Cats", note: "New", sky: "#b9a9e8", art: RAINY_CAT },
+  { id: "boba-cats", old: true, title: "Boba Cats", category: "Cats", note: "New", sky: "#f9bfd3", art: BOBA_CATS },
+  { id: "rat-king", old: true, title: "The Rat King", category: "Rats", note: "New", sky: "#b9a9e8", art: RAT_KING },
+  { id: "rat-queen", old: true, title: "The Rat Queen", category: "Rats", note: "New", sky: "#ffc9b0", art: RAT_QUEEN },
+  { id: "cheese-date", old: true, title: "Cheese Date", category: "Rats", note: "New", sky: "#f9bfd3", art: CHEESE_DATE },
+  { id: "rooftop-rats", old: true, title: "Rooftop Rats", category: "Rats", note: "New", sky: "#7f8fd0", art: ROOFTOP_RATS },
 ];
 
 const CATEGORIES = [
-  ["Us", "❤️"],
-  ["My Poopy", "💩"],
-  ["All Sheets", ""],
-  ["Winter", "⛄"],
-  ["Space", "🚀"],
-  ["Nature", "🌲"],
-  ["Funny Animals", "🦦"],
-  ["Raccoons", "🦝"],
-  ["Cats", "🐱"],
-  ["Rats", "🐀"],
-  ["Cozy", "🏡"],
+  ["Us"],
+  ["My Poopy"],
+  ["Winter"],
+  ["Space"],
+  ["Nature"],
+  ["Funny Animals"],
+  ["Raccoons"],
+  ["Cats"],
+  ["Rats"],
+  ["Cozy"],
+  ["All Sheets"],
+  ["Old"],
 ];
 const sideOf = (a) => (a.both ? "both" : a.at[0] < W / 2 ? "left" : "right");
 
@@ -1475,7 +1573,12 @@ function prepare(sheet) {
   return { ...sheet, regions, whole, half, left: half.filter((h) => h.side === "left"), right: half.filter((h) => h.side === "right"), preview };
 }
 
-const SHEETS = LIBRARY.map(prepare);
+const SHEETS = LIBRARY.map((s) => prepare(s.old ? { ...s, category: "Old", also: undefined, note: undefined } : s));
+// Categories with nothing in them stay hidden
+// The headings inside Us. Drawings with no "group" go under More.
+const US_GROUPS = ["Poopy's", "Rats", "Raccoons", "More"];
+const usGroup = (s) => (s.category === "My Poopy" ? "Poopy's" : s.group || "More");
+const SHOWN_CATEGORIES = CATEGORIES.filter(([name]) => name === "All Sheets" || SHEETS.some((s) => s.category === name || s.also === name));
 const sheetById = (id) => SHEETS.find((x) => x.id === id) || SHEETS[0];
 
 /* ---------- Comparing two colors the way eyes do (CIE Lab) ---------- */
@@ -1640,6 +1743,190 @@ const Artwork = memo(function Artwork({ art, fills, onTap, split = false, merged
   );
 });
 
+/* ---------- Zooming into the page ---------- */
+
+const MAX_ZOOM = 5;
+
+// Two fingers zoom the drawing and nothing else. Once zoomed in, one finger moves it around and a tap still paints.
+// `children` sit on the drawing and move with it; `over` stays put on top.
+function ZoomSheet({ handle, zoomed, onZoomed, enabled, home, focus = 0.5, onPoint, over, children }) {
+  const boxRef = useRef(null);
+  const layerRef = useRef(null);
+  const view = useRef({ k: 1, x: 0, y: 0 });
+  const draggedAt = useRef(0); // so letting go after a drag doesn't paint
+  const busy = useRef(false);
+
+  const move = useCallback(
+    (k, x, y, glide) => {
+      const { clientWidth: w, clientHeight: h } = boxRef.current;
+      const scale = Math.min(MAX_ZOOM, Math.max(1, k));
+      const next = { k: scale, x: Math.min(0, Math.max(w - w * scale, x)), y: Math.min(0, Math.max(h - h * scale, y)) };
+      view.current = next;
+      const layer = layerRef.current;
+      layer.style.transition = glide ? "transform .25s ease-out" : "none";
+      layer.style.transform = scale === 1 ? "" : `translate(${next.x}px, ${next.y}px) scale(${scale})`;
+      layer.style.setProperty("--unzoom", 1 / scale);
+      onZoomed(scale > 1);
+      return next;
+    },
+    [onZoomed],
+  );
+  // Zoom so that the spot under (px, py) stays where it is
+  const zoomAt = useCallback(
+    (factor, px, py, glide) => {
+      const v = view.current;
+      const k = Math.min(MAX_ZOOM, Math.max(1, v.k * factor));
+      move(k, px - ((px - v.x) / v.k) * k, py - ((py - v.y) / v.k) * k, glide);
+    },
+    [move],
+  );
+  handle.current = {
+    zoomIn: () => {
+      const { clientWidth: w, clientHeight: h } = boxRef.current;
+      zoomAt(2, w * (view.current.k === 1 ? focus : 0.5), h / 2, true);
+    },
+    zoomOut: () => move(1, 0, 0, true),
+  };
+
+  // A new page, the countdown or the finished picture always starts from the full view
+  useEffect(() => {
+    move(1, 0, 0, false);
+  }, [home, move]);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const box = boxRef.current;
+    let from = null; // where the fingers were a moment ago
+    let travelled = 0;
+    const read = (touches) => {
+      const b = box.getBoundingClientRect();
+      const [p, q = p] = touches;
+      return {
+        n: Math.min(2, touches.length),
+        x: (p.clientX + q.clientX) / 2 - b.left - box.clientLeft,
+        y: (p.clientY + q.clientY) / 2 - b.top - box.clientTop,
+        gap: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY),
+      };
+    };
+    const start = (e) => {
+      if (!busy.current) travelled = 0;
+      from = read(e.touches);
+      if (from.n === 2) {
+        busy.current = true;
+        draggedAt.current = Date.now();
+        if (e.cancelable) e.preventDefault();
+      }
+    };
+    const drag = (e) => {
+      if (!from) return;
+      const now = read(e.touches);
+      if (now.n !== from.n) {
+        from = now;
+        return;
+      }
+      const v = view.current;
+      if (now.n === 2) {
+        if (e.cancelable) e.preventDefault();
+        const k = Math.min(MAX_ZOOM, Math.max(1, v.k * (now.gap / (from.gap || 1))));
+        move(k, now.x - ((from.x - v.x) / v.k) * k, now.y - ((from.y - v.y) / v.k) * k);
+        draggedAt.current = Date.now();
+      } else if (v.k > 1) {
+        const [dx, dy] = [now.x - from.x, now.y - from.y];
+        travelled += Math.hypot(dx, dy);
+        if (!busy.current && travelled < 8) {
+          from = now;
+          return; // a tap that wobbled a little
+        }
+        busy.current = true;
+        if (e.cancelable) e.preventDefault();
+        const next = move(v.k, v.x + dx, v.y + dy);
+        const extra = v.y + dy - next.y; // already at the edge: scroll the screen instead
+        draggedAt.current = Date.now();
+        if (Math.abs(extra) > 0.5) {
+          window.scrollBy(0, -extra);
+          from = read(e.touches);
+          return;
+        }
+      }
+      from = now;
+    };
+    const end = (e) => {
+      from = e.touches.length ? read(e.touches) : null;
+      if (from) return;
+      if (busy.current) draggedAt.current = Date.now();
+      busy.current = false;
+      if (view.current.k > 1 && view.current.k < 1.08) move(1, 0, 0, true);
+    };
+    // Trackpad pinch on a computer
+    const wheel = (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const b = box.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY / 120), e.clientX - b.left - box.clientLeft, e.clientY - b.top - box.clientTop);
+    };
+    const never = (e) => e.preventDefault(); // Safari would zoom the whole page
+    const events = { touchstart: start, touchmove: drag, touchend: end, touchcancel: end, wheel, gesturestart: never };
+    Object.entries(events).forEach(([name, fn]) => box.addEventListener(name, fn, { passive: false }));
+    const fit = () => move(view.current.k, view.current.x, view.current.y);
+    window.addEventListener("resize", fit);
+    return () => {
+      Object.entries(events).forEach(([name, fn]) => box.removeEventListener(name, fn));
+      window.removeEventListener("resize", fit);
+      busy.current = false;
+    };
+  }, [enabled, move, zoomAt]);
+
+  // The same with a mouse: hold and drag
+  const mouse = useRef(null);
+  const point = (e) => {
+    if (e.pointerType === "mouse") {
+      if (e.type === "pointerdown") mouse.current = { x: e.clientX, y: e.clientY, far: false };
+      const m = mouse.current;
+      if (m && e.buttons === 1 && view.current.k > 1) {
+        const [dx, dy] = [e.clientX - m.x, e.clientY - m.y];
+        if (m.far || Math.hypot(dx, dy) > 5) {
+          move(view.current.k, view.current.x + dx, view.current.y + dy);
+          mouse.current = { x: e.clientX, y: e.clientY, far: true };
+          draggedAt.current = Date.now();
+          return;
+        }
+      }
+    }
+    if (!busy.current) onPoint(e, layerRef.current);
+  };
+
+  return (
+    <div
+      ref={boxRef}
+      className="cw-sheet cw-wobble relative mx-auto overflow-hidden border-[3px] border-[#3a1c3c] bg-[#fffdfa]"
+      style={{ touchAction: !enabled ? undefined : zoomed ? "none" : "pan-y" }}
+      onPointerMove={point}
+      onPointerDown={point}
+      onClickCapture={(e) => {
+        if (Date.now() - draggedAt.current < 350 && layerRef.current.contains(e.target)) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }}
+    >
+      <div ref={layerRef} style={{ transformOrigin: "0 0" }}>
+        {children}
+      </div>
+      {over}
+      {zoomed && (
+        <button
+          type="button"
+          aria-label="Back to the full picture"
+          onClick={() => handle.current.zoomOut()}
+          className="cw-glass cw-pop absolute right-2 top-2 inline-flex min-h-[44px] items-center gap-1.5 !rounded-full px-3.5 text-[15px] font-bold"
+        >
+          <Minimize2 size={18} strokeWidth={2.8} aria-hidden="true" /> Full picture
+        </button>
+      )}
+    </div>
+  );
+}
+
 /* ---------- Small pieces ---------- */
 
 // Each player keeps one color on both phones: the leader is cyan, the partner is pink
@@ -1647,7 +1934,7 @@ const COLORS = {
   leader: { strong: "#127c78", face: "#35c4d6", soft: "#c5f0f5" },
   guest: { strong: "#c9346b", face: "#f07aa6", soft: "#ffb3cf" },
 };
-const AVATARS = ["🐹", "🦆", "👽", "🦝", "🐰", "🐱"]; // the server accepts the same list
+const AVATARS = ["🐹", "💩", "👽", "🦝", "🐰", "🐱"]; // the server accepts the same list
 const LOVE = "#c9346b";
 
 const BTN =
@@ -1660,13 +1947,6 @@ const FIELD = "h-12 w-full border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-4 tex
 
 // The handwriting font draws bullets oddly, so borrow a plain one
 const BULLET = <span style={{ fontFamily: "Arial, sans-serif" }}> • </span>;
-const PEARL = (
-  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.5" fill="#f9d5e0" stroke={INK} strokeWidth="2.2" />
-    <path d="M7.5 11a5 5 0 0 1 4-4" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-  </svg>
-);
-
 function Avatar({ emoji, role, size = 36 }) {
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} className="flex-none" aria-hidden="true">
@@ -1758,7 +2038,7 @@ function Rating({ label, value, note }) {
   );
 }
 
-function LeaveDialog({ isLeader, onStay, onLeave }) {
+function LeaveDialog({ code, isLeader, onStay, onLeave }) {
   return (
     <div
       role="alertdialog"
@@ -1767,7 +2047,7 @@ function LeaveDialog({ isLeader, onStay, onLeave }) {
     >
       <p className="m-0 font-bold">Leave this lobby?</p>
       <p className="m-0 text-[15px]">
-        {isLeader ? "It closes for both of you, and the chat and pages are gone." : "You can come back with the same code."}
+        {isLeader ? "It closes for both of you, and the chat and pages are gone." : `You can come back with the code ${code}.`}
       </p>
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={onStay} className={`${BTN} flex-1 bg-[#ffcfba]`}>
@@ -1812,7 +2092,7 @@ function Reveal({ sheet, role, mateName, mine, theirs, gave, got, onRate }) {
   const mate = role === "leader" ? "guest" : "leader";
   return (
     <div className="cw-pop p-3 sm:p-5">
-      <h2 className="cw-display m-0 text-center text-[32px] leading-none sm:text-[42px]">Harmony: {c.harmony}% 💕</h2>
+      <h2 className="cw-display m-0 text-center text-[32px] leading-none sm:text-[42px]">Harmony: {c.harmony}%</h2>
       <p className="m-0 mt-1.5 text-center">{verdict}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {[
@@ -1878,6 +2158,89 @@ const NEW_PLAYER = { name: "", avatar: "", pearls: 173, custom: [], lastSheet: n
 const SERVER_URL = import.meta.env?.VITE_SERVER_URL || undefined;
 const URL_ROOM = (new URLSearchParams(window.location.search).get("room") || "").replace(/\D/g, "").slice(0, 4);
 const SEAT = "colorwme-seat"; // { code, token }: proves which seat is yours
+
+/* ---------- Coloring solo ----------
+ * Just you: no lobby, no partner, no server. Every page stays on this phone,
+ * so you can stop halfway and come back to it later. */
+
+const SOLO = "colorwme-solo"; // this tab: { screen, canvas }. This phone, under -pages: canvas -> fills
+
+function soloStep(s, event, data) {
+  const pages = { ...s.pages };
+  const done = s.screen === "REVEAL";
+  if (event === "pickCanvas") return [{ ...s, canvas: data.canvas }];
+  if (event === "startGame" && s.canvas) {
+    if (done) delete pages[s.canvas];
+    return [{ screen: "GAMEPLAY", canvas: s.canvas, pages }, "GAME_STARTED", { mode: "live", canvas: s.canvas }];
+  }
+  if (event === "goTo") {
+    if (done) delete pages[s.canvas];
+    return [{ screen: "CANVAS_SELECTION", canvas: done ? null : s.canvas, pages }, "GAME_RESET"];
+  }
+  if (event === "fill" && s.screen === "GAMEPLAY") {
+    const page = { ...pages[s.canvas] };
+    Object.entries(data.fills).forEach(([key, f]) => {
+      if (f) page[key] = f;
+      else delete page[key];
+    });
+    if (Object.keys(page).length) pages[s.canvas] = page;
+    else delete pages[s.canvas];
+    return [{ ...s, pages }];
+  }
+  if (event === "finish" && s.screen === "GAMEPLAY") return [{ ...s, screen: "REVEAL" }, "FINISHED", { mode: "live" }];
+  return [s];
+}
+
+// The same shape the server sends, so every screen can show it
+const soloGame = (s, who) => ({
+  code: "",
+  players: { leader: { ...who, connected: true }, guest: null },
+  messages: [],
+  screen: s.screen,
+  mode: "live",
+  canvas: s.canvas,
+  vote: null,
+  fills: s.pages[s.canvas] || {},
+  blind: { leader: { count: 0, ready: false }, guest: { count: 0, ready: false } },
+  reveal: null,
+  ratings: { leader: 0, guest: 0 },
+  round: 1,
+  progress: Object.fromEntries(Object.entries(s.pages).map(([id, fills]) => [id, { live: Object.keys(fills).length }])),
+});
+
+function useSolo(onEvent) {
+  const [state, setState] = useState(() => {
+    const open = !URL_ROOM && load("sessionStorage", SOLO, null);
+    return open ? { ...open, pages: load("localStorage", `${SOLO}-pages`, {}) } : null;
+  });
+  const now = useRef(state);
+  const eventRef = useRef(onEvent);
+  eventRef.current = onEvent;
+  const put = useCallback((s) => {
+    now.current = s;
+    setState(s);
+    save("sessionStorage", SOLO, s && { screen: s.screen, canvas: s.canvas });
+    if (s) save("localStorage", `${SOLO}-pages`, s.pages);
+  }, []);
+  const send = useCallback(
+    (event, data = {}) => {
+      const [next, type, news] = soloStep(now.current, event, data);
+      if (next !== now.current) put(next);
+      if (type) eventRef.current(type, news || {});
+    },
+    [put],
+  );
+  return {
+    state,
+    send,
+    fill: useCallback((fills) => send("fill", { fills }), [send]),
+    open: () => {
+      window.history.replaceState(null, "", window.location.pathname);
+      put({ screen: "CANVAS_SELECTION", canvas: null, pages: load("localStorage", `${SOLO}-pages`, {}) });
+    },
+    close: () => put(null),
+  };
+}
 
 function useRoom(onEvent) {
   const [online, setOnline] = useState(false);
@@ -1976,13 +2339,13 @@ function useRoom(onEvent) {
     game,
     role,
     seated: Boolean(seat),
-    solo: Boolean(seat?.solo),
+    practice: Boolean(seat?.practice), // playing with Buddy
     problem,
     send,
     sendNow,
     fill,
     create: (who) => enter("createRoom", who),
-    createSolo: (who) => enter("createRoom", who, { solo: true }),
+    createPractice: (who) => enter("createRoom", who, { practice: true }),
     join: (code, who) => enter("joinRoom", { code, ...who }),
     rejoin: () => {
       setProblem("");
@@ -1998,15 +2361,15 @@ function useRoom(onEvent) {
   };
 }
 
-/* ---------- Solo practice: Buddy, a pretend partner ----------
+/* ---------- Practice: Buddy, a pretend partner ----------
  * Buddy joins your lobby through the same server as a real player would, so
  * everything you try alone behaves like it will with two phones. */
 
 const BUDDY_CHATS = [
-  "Hehe okay! 🦝",
+  "Hehe okay!",
   "Ooh, nice one",
   "I'm just a practice buddy, but I love it",
-  "Beep boop 🎨",
+  "Beep boop",
   "Samuel is the best!",
   "Samuel made me to keep you company!",
 ];
@@ -2086,7 +2449,9 @@ function useBuddy(code) {
 
 /* ---------- First stop: your name, then create or join ---------- */
 
-function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoin }) {
+const COVER_FILLS = Object.fromEntries(Object.entries(COVER_COLORS).map(([id, color]) => [id, { color, brush: "solid", by: "leader" }]));
+
+function Welcome({ me, setMe, online, problem, onGallery, onCreate, onSolo, onPractice, onJoin, onRejoin }) {
   const [code, setCode] = useState(URL_ROOM);
   const [slow, setSlow] = useState(false);
   const last = useMemo(() => load("localStorage", SEAT, null), []);
@@ -2097,7 +2462,6 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
   }, [online]);
   const invited = Boolean(URL_ROOM);
   const ready = online && me.name.trim() && me.avatar;
-  const art = sheetById("capy-spring");
 
   const join = (e) => {
     e.preventDefault();
@@ -2105,7 +2469,7 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
   };
   const createButton = (
     <button type="button" disabled={!ready} onClick={onCreate} className={invited ? `${BTN} w-full bg-[#fffdfa]` : `${BIG_BTN} w-full`}>
-      Create a lobby 👑
+      Create a lobby
     </button>
   );
   const joinForm = (
@@ -2121,19 +2485,28 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
         className={`cw-wobble ${FIELD} min-w-0 !w-[104px] flex-none text-center !text-[20px] font-bold tabular-nums`}
       />
       <button type="submit" disabled={!ready || code.length !== 4} className={invited ? `${BIG_BTN} flex-1` : `${BTN} flex-1 bg-[#fffdfa]`}>
-        Join lobby ❤️
+        Join lobby
       </button>
     </form>
   );
 
   return (
-    <div className="cw-screen mx-auto w-full max-w-[460px] flex-1 px-4 pb-6 pt-5 flex flex-1 flex-col">
-      <h1 className="cw-display m-0 text-center text-[44px] leading-none">Colorwme</h1>
-      <p className="m-0 mt-1 text-center">{invited ? `You're invited to lobby #${URL_ROOM} 💕` : "Color together, each on your own phone."}</p>
-      <div className="cw-wobble mx-auto mt-3 w-[190px] overflow-hidden border-[3px] border-[#3a1c3c]">
-        <Artwork art={art.art} fills={art.preview} prefix="welcome-" label="A capybara in a hot spring" />
+    <div className="cw-screen mx-auto w-full max-w-[460px] flex-1 px-4 pb-3 pt-3 flex flex-col relative">
+      <button
+        type="button"
+        onClick={onGallery}
+        className="cw-press absolute right-3 top-2 grid min-h-[48px] min-w-[52px] place-items-center text-[13px] font-bold leading-none"
+        aria-label="Our Gallery"
+      >
+        <Images size={25} strokeWidth={2.4} aria-hidden="true" />
+        Gallery
+      </button>
+      <h1 className="cw-display m-0 text-center text-[40px] leading-none">Colorwme</h1>
+      <p className="m-0 mt-1 text-center">{invited ? `You're invited to lobby #${URL_ROOM}` : "Color together, each on your own phone."}</p>
+      <div className="cw-wobble cw-hello mx-auto mt-2 overflow-hidden border-[3px] border-[#3a1c3c]">
+        <Artwork art={sheetById(COVER_SHEET).art} fills={COVER_FILLS} prefix="welcome-" label="Two rats snuggling on a bench under the moon" />
       </div>
-      <label htmlFor="player-name" className="mt-4 block font-bold">
+      <label htmlFor="player-name" className="mt-2 block font-bold">
         Your name
       </label>
       <input
@@ -2145,7 +2518,7 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
         placeholder="What should we call you?"
         className={`cw-wobble mt-1 ${FIELD}`}
       />
-      <div className="mt-3 font-bold" id="avatar-label">
+      <div className="mt-2 font-bold" id="avatar-label">
         Your avatar
       </div>
       <div className="mt-1 grid grid-cols-6 gap-1.5" role="radiogroup" aria-labelledby="avatar-label">
@@ -2155,7 +2528,7 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
             type="button"
             role="radio"
             aria-checked={me.avatar === a}
-            aria-label={{ "🐹": "Capybara", "🦆": "Duck", "👽": "Alien", "🦝": "Raccoon", "🐰": "Bunny", "🐱": "Cat" }[a]}
+            aria-label={{ "🐹": "Capybara", "💩": "Poop", "👽": "Alien", "🦝": "Raccoon", "🐰": "Bunny", "🐱": "Cat" }[a]}
             onClick={() => setMe({ avatar: a })}
             className={`cw-press grid h-12 place-items-center rounded-2xl border-[2.5px] border-[#3a1c3c] text-[25px] ${me.avatar === a ? "bg-[#35c4d6]" : "bg-[#fffdfa]"}`}
           >
@@ -2163,22 +2536,27 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
           </button>
         ))}
       </div>
-      <p role="status" className="m-0 mt-3 min-h-[24px] text-center text-[15px] font-bold">
+      <p role="status" className="m-0 mt-1.5 min-h-[22px] text-center text-[15px] font-bold">
         {problem || (!online && slow ? "Waking the server up. This can take a minute..." : !online ? "Connecting..." : "")}
       </p>
-      <div className="mt-2 grid gap-2.5">
+      <div className="mt-1.5 grid gap-2">
         {last && (!invited || last.code === URL_ROOM) && (
-          <button type="button" disabled={!online} onClick={onRejoin} className={`${BTN} w-full bg-[#ffe08a]`}>
+          <button type="button" disabled={!online} onClick={onRejoin} className={`cw-back ${BTN} w-full bg-[#ffe08a]`}>
             Rejoin lobby #{last.code}
           </button>
         )}
         {invited ? joinForm : createButton}
         {invited ? createButton : joinForm}
-        <button type="button" disabled={!online} onClick={onSolo} className={`${BTN} w-full bg-[#c5f0f5]`}>
-          Play solo with Buddy 🦝
-        </button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={onSolo} className={`${BTN} bg-[#c5f0f5] !px-1`}>
+            Color solo
+          </button>
+          <button type="button" disabled={!online} onClick={onPractice} className={`${BTN} whitespace-nowrap bg-[#c5f0f5] !px-1`}>
+            Play with Buddy
+          </button>
+        </div>
       </div>
-      <footer className="mt-auto flex items-center justify-between pt-8 text-[15px] font-bold">
+      <footer className="mt-auto flex items-center justify-between pt-2.5 text-[15px] font-bold">
         <span>Made by Samuel</span>
         <span className="cw-display text-[20px]" aria-label="D plus S">
           D+S
@@ -2191,7 +2569,7 @@ function Welcome({ me, setMe, online, problem, onCreate, onSolo, onJoin, onRejoi
 /* ---------- Duo chat: docked at the bottom of every screen ---------- */
 
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const QUICK_CHATS = ["Ready? 💕", "Love that color!", "Your turn 😏", "Let's color! 🎨", "Hehe 🙈"];
+const QUICK_CHATS = ["Ready?", "Let's color!"];
 
 function DuoChat({ messages, role, mateName, typing, onSend, onTyping, home }) {
   const [open, setOpen] = useState(home);
@@ -2229,7 +2607,7 @@ function DuoChat({ messages, role, mateName, typing, onSend, onTyping, home }) {
               role="log"
               aria-label="Messages"
               tabIndex={0}
-              className={`flex flex-col gap-1.5 overflow-y-auto overscroll-contain ${home ? "h-[104px] lg:h-[132px]" : "h-[min(34vh,280px)]"}`}
+              className={`flex flex-col gap-1.5 overflow-y-auto overscroll-contain ${home ? "h-[84px] lg:h-[132px]" : "h-[min(34vh,280px)]"}`}
             >
               {messages.map((m) =>
                 m.sender === "system" ? (
@@ -2333,7 +2711,7 @@ function copyText(text) {
   }
 }
 
-function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeave }) {
+function PartyLobby({ practice, code, role, me, mate, online, onNext, onLeave }) {
   const [copied, setCopied] = useState(""); // "" | link | code | failed
   const [leaving, setLeaving] = useState(false);
   const isLeader = role === "leader";
@@ -2355,7 +2733,7 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
   };
   const boxText = { "": "Your invite link", link: "Invite link copied!", code: `Code ${code} copied!`, failed: "Press and hold to copy" }[copied];
   const status = !mate
-    ? solo
+    ? practice
       ? "Buddy is on the way"
       : "Waiting for your partner to join"
     : isLeader
@@ -2369,46 +2747,45 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
           <X size={26} strokeWidth={2.8} aria-hidden="true" />
         </button>
         <div className="flex min-w-0 flex-1 flex-col items-center pr-10 sm:flex-row sm:justify-center sm:gap-4">
-          <h1 className="cw-display m-0 text-[25px] leading-tight sm:text-[34px]">Party Lobby 👑</h1>
+          <h1 className="cw-display m-0 text-[25px] leading-tight sm:text-[34px]">Party Lobby</h1>
           <span className="max-w-full truncate rounded-full border-2 border-[#3a1c3c] bg-[#ffe08a] px-2.5 text-[13px] font-bold leading-[21px]">
-            👑 {isLeader ? "You are Party Leader" : `${mate?.name} is Party Leader`}
+            {isLeader ? "You are Party Leader" : `${mate?.name} is Party Leader`}
           </span>
         </div>
       </header>
 
-      {leaving && <LeaveDialog isLeader={isLeader} onStay={() => setLeaving(false)} onLeave={onLeave} />}
+      {leaving && <LeaveDialog code={code} isLeader={isLeader} onStay={() => setLeaving(false)} onLeave={onLeave} />}
 
       <div className="mt-2 px-1 leading-tight">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="m-0 text-[19px] font-bold">Lobby #{code}</h2>
-          <span className="flex-none font-bold tabular-nums">⭐ {pearls} pearls</span>
         </div>
         <p className="m-0 text-[14px]">Status: {status}</p>
       </div>
 
       <div className="mt-2 grid gap-3 lg:grid-cols-2 lg:gap-5">
-        {solo && (
+        {practice && (
           <section className="cw-card border-[3px] border-[#3a1c3c] bg-[#c5f0f5] p-3 text-center">
-            <h2 className="cw-display m-0 text-[21px]">Solo practice 🦝</h2>
+            <h2 className="cw-display m-0 text-[21px]">Practice with Buddy</h2>
             <p className="m-0 mt-1 text-[15px] leading-snug">
               Buddy plays the other side, so you can try every mode and sheet by yourself. To play with a real person, leave this lobby and create a
               new one.
             </p>
           </section>
         )}
-        {isLeader && !solo && (
+        {isLeader && !practice && !mate?.connected && (
           <section className="cw-card border-[3px] border-[#3a1c3c] bg-[#fffdfa] p-3">
-            <h2 className="cw-display m-0 text-center text-[19px]">INVITE YOUR PARTNER ❤️</h2>
+            <h2 className="cw-display m-0 text-center text-[19px]">INVITE YOUR PARTNER</h2>
             <div className="mt-2 rounded-2xl border-[2.5px] border-dashed border-[#3a1c3c] bg-[#ffe7d4] px-3 py-2 text-center" aria-live="polite">
-              <span className="block text-[14px]">{boxText} 🔗</span>
+              <span className="block text-[14px]">{boxText}</span>
               <span className="block select-all break-words text-[15px] font-bold leading-snug">{invite.replace(/^https?:\/\//, "")}</span>
             </div>
             <div className="mt-2 grid grid-cols-[1.35fr_1fr] gap-2">
               <button type="button" onClick={share} className={`${BTN} min-h-[50px] bg-[#ff8a75] text-[15px]`}>
-                Share Invite Link 📤
+                Share Invite Link
               </button>
               <button type="button" onClick={() => copy("code")} className={`${BTN} min-h-[50px] bg-[#fffdfa] text-[15px]`}>
-                Copy Code 📋
+                Copy Code
               </button>
             </div>
           </section>
@@ -2420,9 +2797,7 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
             <li className="flex items-center gap-3">
               <Avatar emoji={me.avatar} role={role} size={44} />
               <span className="min-w-0 leading-tight">
-                <b className="block truncate">
-                  {me.name} (You) {isLeader ? "👑" : "❤️"}
-                </b>
+                <b className="block truncate">{me.name} (You)</b>
                 <span className="text-[14px]">
                   {online ? "Connected" : "Reconnecting..."}
                   {online && BULLET}
@@ -2435,7 +2810,7 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
                 <Avatar emoji={mate.avatar} role={isLeader ? "guest" : "leader"} size={44} />
                 <span className="min-w-0 leading-tight">
                   <b className="block truncate">
-                    {mate.name} {isLeader ? "(Partner) ❤️" : "(Leader) 👑"}
+                    {mate.name} {isLeader ? "(Partner)" : "(Leader)"}
                   </b>
                   <span className="text-[14px]">
                     {mate.connected ? "Connected" : "Away, waiting for them to come back"}
@@ -2453,7 +2828,7 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
                   ?
                 </span>
                 <span className="min-w-0 flex-1 text-[14px] leading-tight">
-                  {solo ? "Buddy is joining..." : "Send the link or the code. They'll pop up here."}
+                  {practice ? "Buddy is joining..." : "Send the link or the code. They'll pop up here."}
                 </span>
               </li>
             )}
@@ -2462,7 +2837,7 @@ function PartyLobby({ solo, code, pearls, role, me, mate, online, onNext, onLeav
       </div>
 
       <button type="button" disabled={!isLeader || !mate} onClick={onNext} className={`${BIG_BTN} mt-3 w-full`}>
-        {!mate ? (solo ? "Waiting for Buddy..." : "Waiting for your partner...") : isLeader ? "Pick a mode 🎮" : `Waiting for ${mate.name}...`}
+        {!mate ? (practice ? "Waiting for Buddy..." : "Waiting for your partner...") : isLeader ? "Pick a mode 🎮" : `Waiting for ${mate.name}...`}
       </button>
     </div>
   );
@@ -2516,10 +2891,10 @@ function ModeScreen({ mode, isLeader, mateName, onPick, onNext, onBack }) {
         </header>
         <p className="m-0 mb-3 mt-1 px-1" aria-live="polite">
           {isLeader ? (
-            "You're the leader 👑, so this one's your call."
+            "You're party leader, you pick! 😌"
           ) : mode ? (
             <b key={mode} className="cw-pop inline-block rounded-full border-2 border-[#3a1c3c] bg-[#ffe08a] px-3 py-0.5">
-              Leader picked {MODES[mode].name}! 🚀
+              Leader picked {MODES[mode].name}!
             </b>
           ) : (
             `${mateName} is choosing a mode...`
@@ -2549,8 +2924,8 @@ function ModeScreen({ mode, isLeader, mateName, onPick, onNext, onBack }) {
                     {id !== "split"
                       ? m.about
                       : isLeader
-                        ? `You color the left half, ${mateName} colors the right. No peeking until the halves join! ✂️`
-                        : `${mateName} colors the left half, you color the right. No peeking until the halves join! ✂️`}
+                        ? `You color the left half, ${mateName} colors the right. No peeking until the halves join!`
+                        : `${mateName} colors the left half, you color the right. No peeking until the halves join!`}
                   </span>
                   <span className="mt-1 inline-block rounded-full bg-[#ffd3e2] px-2.5 text-[13px] font-bold leading-[21px]">{m.tag}</span>
                 </span>
@@ -2566,7 +2941,7 @@ function ModeScreen({ mode, isLeader, mateName, onPick, onNext, onBack }) {
       </div>
       <div className="cw-bar sticky z-10 border-t-[3px] border-[#3a1c3c] bg-[#fffdfa] px-3 py-2.5 sm:px-5">
         <button type="button" disabled={!isLeader || !mode} onClick={onNext} className={`${BIG_BTN} mx-auto block w-full max-w-[960px]`}>
-          {!isLeader ? `Waiting for ${mateName}...` : mode ? "Pick a canvas 🎨" : "Choose a mode first"}
+          {!isLeader ? `Waiting for ${mateName}...` : mode ? "Pick a canvas" : "Choose a mode first"}
         </button>
       </div>
     </div>
@@ -2575,43 +2950,86 @@ function ModeScreen({ mode, isLeader, mateName, onPick, onNext, onBack }) {
 
 /* ---------- Screen 3: Pick a Canvas ---------- */
 
+const BLANK = {}; // the little pictures stay black and white, like a fresh coloring page
+
 function SheetThumb({ sheet, prefix }) {
   return (
     <span className="block" aria-hidden="true">
-      <Artwork art={sheet.art} fills={sheet.preview} prefix={`${prefix}${sheet.id}-`} label={sheet.title} />
+      <Artwork art={sheet.art} fills={BLANK} prefix={`${prefix}${sheet.id}-`} label={sheet.title} />
     </span>
   );
 }
 
-function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate, chosen, vote, notify, onPick, onVote, onStart, onBack }) {
-  const [category, setCategory] = useState("All Sheets");
+function SelectScreen({ alone, code, lastSheet, progress, mode, role, me, mate, chosen, vote, notify, onPick, onVote, onStart, onBack }) {
+  // Starts as a menu of categories. Remembers your last one while this tab is open.
+  const [picked, setPicked] = useState(() => {
+    const last = load("sessionStorage", "colorwme-category", null);
+    return SHOWN_CATEGORIES.some(([name]) => name === last) ? last : null;
+  });
+  const [menu, setMenu] = useState(!picked);
+  const category = picked || "All Sheets";
+  const setCategory = (name) => {
+    setPicked(name);
+    setMenu(false);
+    save("sessionStorage", "colorwme-category", name);
+  };
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const isLeader = role === "leader";
   const mateRole = isLeader ? "guest" : "leader";
-  const guestName = isLeader ? mate.name : "You";
+  const guestName = isLeader ? mate?.name : "You";
 
   const words = query.trim().toLowerCase();
-  const shown = SHEETS.filter(
-    (s) =>
-      (category === "All Sheets" || s.category === category || s.also === category) &&
-      (!words || `${s.title} ${s.category} ${s.also ?? ""}`.toLowerCase().includes(words)),
-  );
-  // All Sheets shows each sheet once, under its main category
-  const groups = CATEGORIES.filter(([name]) => name !== "All Sheets" && (category === "All Sheets" || name === category))
-    .map(([name, emoji]) => ({ name, emoji, sheets: category === name ? shown : shown.filter((s) => s.category === name) }))
+  const inCategory = (s, name) => (name === "All Sheets" ? s.category !== "Old" : s.category === name || s.also === name);
+  const shown = SHEETS.filter((s) => inCategory(s, category) && (!words || `${s.title} ${s.category} ${s.also ?? ""}`.toLowerCase().includes(words)));
+  // Us has headings of its own. All Sheets shows each sheet once, under its main category.
+  const groups = (category === "Us" ? US_GROUPS : category === "All Sheets" ? CATEGORIES.map(([name]) => name) : [""])
+    .map((name) => ({
+      name,
+      sheets: category === "Us" ? shown.filter((s) => usGroup(s) === name) : name ? shown.filter((s) => s.category === name) : shown,
+    }))
     .filter((g) => g.sheets.length);
+  const browsing = menu && !words; // the menu is open, so the drawings wait
   const sheet = chosen && sheetById(chosen);
   const agreed = Boolean(chosen) && vote === chosen;
-  const voteText = agreed
-    ? `${guestName} agreed! 💕`
-    : vote
-      ? `${guestName} voted for ${sheetById(vote).title}`
-      : isLeader
-        ? `${guestName} can vote with a tap`
-        : "Tap a sheet to vote for it";
-  const mateText = isLeader ? (agreed ? "Agreed! 💕" : vote ? "Voted! 🌸" : "Browsing... 🌸") : chosen ? "Picked! 👑" : "Choosing...";
-  const mateBadge = !mate.connected ? "Away" : isLeader ? (vote ? sheetById(vote).title : "Vote pending") : chosen ? sheet.title : "Leader";
+  // Your partner picked: show you that drawing, big, until you'd like to suggest another
+  const [suggesting, setSuggesting] = useState(false);
+  useEffect(() => setSuggesting(false), [chosen, vote]);
+  const deciding = !isLeader && Boolean(sheet) && !suggesting;
+  const voteText = alone
+    ? sheet
+      ? sheet.category
+      : "Unfinished pages stay on this phone"
+    : agreed
+      ? `${guestName} agreed!`
+      : vote
+        ? `${guestName} suggested ${sheetById(vote).title}`
+        : isLeader
+          ? `Waiting for ${guestName} to agree`
+          : "Tap a drawing to suggest it";
+  const mateText = isLeader ? (agreed ? "Agreed!" : vote ? "Suggested" : "Browsing...") : chosen ? "Picked!" : "Choosing...";
+  const mateBadge = !mate?.connected
+    ? "Away"
+    : isLeader
+      ? vote
+        ? sheetById(vote).title
+        : sheet
+          ? "Deciding"
+          : "Waiting for you"
+      : chosen
+        ? sheet.title
+        : "Leader";
+
+  // A random drawing from the category you're in, or from everything but Old
+  const surprise = () => {
+    const from = SHEETS.filter((s) => inCategory(s, category));
+    const others = from.filter((s) => s.id !== chosen);
+    const pick = others[Math.floor(Math.random() * others.length)] || from[0];
+    setQuery("");
+    setSearching(false);
+    onPick(pick.id);
+    setTimeout(() => document.getElementById(`sheet-${pick.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
+  };
 
   const shareCode = () =>
     copyText(code).then(
@@ -2620,32 +3038,30 @@ function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate,
     );
 
   const card = (s) => {
-    const picked = chosen === s.id;
+    const isPick = chosen === s.id;
     const voted = vote === s.id;
     const note = progress[s.id] ? `${progress[s.id]}% colored` : s.id === lastSheet ? "Last Played" : s.note;
     return (
-      <li key={s.id} className="min-w-0">
+      <li key={s.id} id={`sheet-${s.id}`} className="min-w-0">
         <button
           type="button"
-          aria-pressed={isLeader ? picked : voted}
-          onClick={() => (isLeader ? onPick(picked ? null : s.id) : onVote(voted ? null : s.id))}
+          aria-pressed={isLeader ? isPick : voted}
+          onClick={() => (isLeader ? onPick(isPick ? null : s.id) : onVote(voted ? null : s.id))}
           className="cw-card relative flex h-full w-full flex-col justify-start border-[3px] bg-[#fffdfa] p-1.5 text-left"
-          style={{ borderColor: picked ? "#14a3b8" : INK, boxShadow: picked ? "0 0 0 3px #35c4d6" : "none" }}
+          style={{ borderColor: isPick ? "#14a3b8" : INK, boxShadow: isPick ? "0 0 0 3px #35c4d6" : "none" }}
         >
           <span className="block overflow-hidden rounded-[15px] border-2 border-[#3a1c3c]">
             <SheetThumb sheet={s} prefix="card-" />
           </span>
           <span className="block px-1 pb-1 pt-1.5 leading-tight">
-            <span className="block text-[15px] font-bold sm:text-[17px]">
-              {s.title} {s.emoji}
-            </span>
+            <span className="block text-[15px] font-bold sm:text-[17px]">{s.title}</span>
             <span className="mt-0.5 block text-[13px]">
               {s.category}
               {note && BULLET}
               {note}
             </span>
           </span>
-          {picked && (
+          {isPick && (
             <span className="cw-pop absolute -right-1.5 -top-1.5 grid h-9 w-9 place-items-center rounded-full border-[2.5px] border-[#3a1c3c] bg-[#35c4d6]">
               <Check size={20} strokeWidth={4} aria-label="Leader's pick" />
             </span>
@@ -2666,38 +3082,47 @@ function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate,
       <div className="mx-auto w-full max-w-[1120px] flex-1 px-3 pb-4 pt-2 sm:px-5">
         <header className="flex min-h-[44px] items-center">
           {isLeader && (
-            <button type="button" onClick={onBack} aria-label="Back to Pick a Mode" className={`${HEAD_BTN} -ml-1`}>
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label={alone ? "Back to the first screen" : "Back to Pick a Mode"}
+              className={`${HEAD_BTN} -ml-1`}
+            >
               <ChevronLeft size={28} strokeWidth={3} aria-hidden="true" />
             </button>
           )}
           <h1 className="cw-display m-0 min-w-0 flex-1 truncate pl-1 text-[22px] leading-tight min-[380px]:text-[25px] sm:text-[34px]">
-            Pick a Canvas 🎨
+            Pick a Canvas
           </h1>
-          <button
-            type="button"
-            aria-label="Search sheets"
-            aria-expanded={searching}
-            onClick={() => {
-              setSearching(!searching);
-              setQuery("");
-            }}
-            className={`${HEAD_BTN} ${searching ? "bg-[#ffcfba]" : ""}`}
-          >
-            <Search size={22} strokeWidth={2.6} aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="Copy lobby code" onClick={shareCode} className={HEAD_BTN}>
-            <Share2 size={21} strokeWidth={2.6} aria-hidden="true" />
-          </button>
+          {!deciding && (
+            <button
+              type="button"
+              aria-label="Search sheets"
+              aria-expanded={searching}
+              onClick={() => {
+                setSearching(!searching);
+                setQuery("");
+              }}
+              className={`${HEAD_BTN} ${searching ? "bg-[#ffcfba]" : ""}`}
+            >
+              <Search size={22} strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          )}
+          {!alone && (
+            <button type="button" aria-label="Copy lobby code" onClick={shareCode} className={HEAD_BTN}>
+              <Share2 size={21} strokeWidth={2.6} aria-hidden="true" />
+            </button>
+          )}
         </header>
 
-        {searching && (
+        {searching && !deciding && (
           <input
             id="sheet-search"
             type="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try duck, moon or castle"
+            placeholder="Try pizza, moon or poopy"
             aria-label="Search sheets"
             className={`cw-wobble mt-1 ${FIELD}`}
           />
@@ -2705,105 +3130,182 @@ function SelectScreen({ code, pearls, lastSheet, progress, mode, role, me, mate,
 
         <div className="mt-1 flex items-center justify-between">
           <span className="text-[15px] leading-tight sm:text-[17px]">
-            <b className="block">Lobby #{code}</b>
-            {MODES[mode].name}
+            <b className="block">{alone ? "Coloring solo" : `Lobby #${code}`}</b>
+            {alone ? "Just you, at your own pace" : MODES[mode].name}
           </span>
-          <span className="flex items-center gap-1.5 font-bold tabular-nums">
-            {PEARL} {pearls} pearls
-          </span>
-        </div>
-        <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:max-w-[520px]">
-          <div className="cw-wobble flex flex-none items-center gap-2 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-2 py-1.5">
-            <Avatar emoji={me.avatar} role={role} size={34} />
-            <span className="text-[14px] font-bold leading-tight">
-              You {isLeader && "👑"}
-              {BULLET}Ready
-              <span className="mt-0.5 flex h-[19px] w-[19px] items-center justify-center rounded-full bg-[#35c4d6]">
-                <Check size={14} strokeWidth={4} aria-hidden="true" />
-              </span>
-            </span>
-          </div>
-          <div className="cw-wobble flex min-w-0 items-center gap-2 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-2 py-1.5" aria-live="polite">
-            <Avatar emoji={mate.avatar} role={mateRole} size={34} />
-            <span className="min-w-0 text-[14px] font-bold leading-tight">
-              <span className="block truncate">
-                {mate.name}
-                {BULLET}
-                {mateText}
-              </span>
-              <span
-                className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 text-[13px] leading-[19px] ${agreed ? "bg-[#c9346b] text-white" : "bg-[#ffc4d9]"}`}
-              >
-                {mateBadge}
-              </span>
-            </span>
-          </div>
-        </div>
-
-        <div className="cw-scroll -mx-3 mt-2 flex gap-2 overflow-x-auto px-3 py-1 sm:-mx-5 sm:px-5" role="group" aria-label="Categories">
-          {CATEGORIES.map(([name, emoji]) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={category === name}
-              onClick={() => setCategory(name)}
-              className={`min-h-[42px] flex-none whitespace-nowrap rounded-full border-[2.5px] border-[#3a1c3c] px-4 text-[15px] font-bold ${category === name ? "bg-[#3a1c3c] text-white" : "bg-[#fffdfa]"}`}
-            >
-              {name}
-              {emoji && ` ${emoji}`}
+          {isLeader && (
+            <button type="button" onClick={surprise} className={`${BTN} flex-none bg-[#c5f0f5] text-[15px]`}>
+              <Shuffle size={18} strokeWidth={2.6} aria-hidden="true" /> {alone ? "Surprise me" : "Surprise us"}
             </button>
-          ))}
+          )}
         </div>
+        {!alone && (
+          <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:max-w-[520px]">
+            <div className="cw-wobble flex flex-none items-center gap-2 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-2 py-1.5">
+              <Avatar emoji={me.avatar} role={role} size={34} />
+              <span className="text-[14px] font-bold leading-tight">
+                You
+                {BULLET}Ready
+                <span className="mt-0.5 flex h-[19px] w-[19px] items-center justify-center rounded-full bg-[#35c4d6]">
+                  <Check size={14} strokeWidth={4} aria-hidden="true" />
+                </span>
+              </span>
+            </div>
+            <div className="cw-wobble flex min-w-0 items-center gap-2 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-2 py-1.5" aria-live="polite">
+              <Avatar emoji={mate.avatar} role={mateRole} size={34} />
+              <span className="min-w-0 text-[14px] font-bold leading-tight">
+                <span className="block truncate">
+                  {mate.name}
+                  {BULLET}
+                  {mateText}
+                </span>
+                <span
+                  className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 text-[13px] leading-[19px] ${agreed ? "bg-[#c9346b] text-white" : "bg-[#ffc4d9]"}`}
+                >
+                  {mateBadge}
+                </span>
+              </span>
+            </div>
+          </div>
+        )}
 
-        {shown.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="m-0">
-              No sheets match “{query}”{category !== "All Sheets" && ` in ${category}`}.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setCategory("All Sheets");
-              }}
-              className={`${BTN} mt-3 bg-[#fffdfa] !px-5`}
-            >
-              Show all sheets
+        {isLeader && vote && !agreed && (
+          <div className="cw-wobble cw-pop mt-2 flex items-center gap-2.5 border-[2.5px] border-[#3a1c3c] bg-[#ffc4d9] p-2 sm:max-w-[520px]">
+            <span className="block w-12 flex-none overflow-hidden rounded-xl border-2 border-[#3a1c3c] bg-[#fffdfa]">
+              <SheetThumb sheet={sheetById(vote)} prefix="wish-" />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[14px]">{guestName} suggests</span>
+              <b className="block truncate">{sheetById(vote).title}</b>
+            </span>
+            <button type="button" onClick={() => onPick(vote)} className={`${BTN} flex-none bg-[#fffdfa] !px-4`}>
+              Pick it
             </button>
           </div>
         )}
-        <div className="grid gap-x-4 lg:grid-cols-2">
-          {groups.map((g) => (
-            <section key={g.name}>
-              <h2 className="cw-display m-0 mb-1.5 mt-3 text-[20px] leading-tight">
-                {g.name} {g.emoji}
-              </h2>
-              <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0">{g.sheets.map(card)}</ul>
-            </section>
-          ))}
-        </div>
+
+        {deciding ? (
+          <section className="cw-pop mt-3 text-center" aria-label={`${mate.name}'s pick`}>
+            <p className="m-0 text-[15px]">{mate.name} picked</p>
+            <h2 className="cw-display m-0 text-[25px] leading-tight">{sheet.title}</h2>
+            <div className="cw-pick cw-wobble mx-auto mt-2 overflow-hidden border-[3px] border-[#3a1c3c] bg-[#fffdfa]">
+              <SheetThumb sheet={sheet} prefix="big-" />
+            </div>
+            <div className="mx-auto mt-3 grid max-w-[420px] gap-2">
+              {agreed ? (
+                <p className="m-0 flex min-h-[52px] items-center justify-center font-bold text-[#a81f55]" role="status">
+                  You agreed! Waiting for {mate.name} to start.
+                </p>
+              ) : (
+                <button type="button" onClick={() => onVote(sheet.id)} className={BIG_BTN}>
+                  Agree
+                </button>
+              )}
+              <button type="button" onClick={() => setSuggesting(true)} className={`${BTN} bg-[#fffdfa]`}>
+                {vote && !agreed ? `You suggested ${sheetById(vote).title}` : "Suggest another"}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-expanded={menu}
+              aria-label={picked ? `Category: ${picked}. Change it` : "Choose a category"}
+              onClick={() => setMenu(!menu || !picked)}
+              className="cw-wobble mt-3 flex min-h-[52px] w-full items-center justify-between border-[3px] border-[#3a1c3c] bg-[#fffdfa] px-4 text-left sm:max-w-[520px]"
+            >
+              <span className="cw-display text-[20px]">{picked || "Choose a category"}</span>
+              <ChevronDown
+                size={24}
+                strokeWidth={3}
+                className="flex-none"
+                style={{ transform: menu ? "rotate(180deg)" : "none" }}
+                aria-hidden="true"
+              />
+            </button>
+            {browsing && (
+              <div
+                className="cw-pop mt-2 overflow-hidden rounded-3xl border-[3px] border-[#3a1c3c] bg-[#fffdfa] sm:max-w-[520px]"
+                role="group"
+                aria-label="Categories"
+              >
+                {SHOWN_CATEGORIES.map(([name], i) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={picked === name}
+                    onClick={() => setCategory(name)}
+                    className={`flex min-h-[50px] w-full items-center justify-between px-4 text-left font-bold ${i ? "border-t-2 border-[#3a1c3c26]" : ""} ${picked === name ? "bg-[#ffc7b3]" : ""}`}
+                  >
+                    {name}
+                    <span className="text-[14px] font-medium tabular-nums">{SHEETS.filter((s) => inCategory(s, name)).length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {!browsing && shown.length === 0 && (
+              <div className="py-12 text-center">
+                <p className="m-0">
+                  No sheets match “{query}”{picked && picked !== "All Sheets" && ` in ${picked}`}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory("All Sheets");
+                  }}
+                  className={`${BTN} mt-3 bg-[#fffdfa] !px-5`}
+                >
+                  Show all sheets
+                </button>
+              </div>
+            )}
+            {!browsing && (
+              <div className={`grid gap-x-4 ${groups.length > 1 ? "lg:grid-cols-2" : ""}`}>
+                {groups.map((g) => (
+                  <section key={g.name} aria-label={g.name || category}>
+                    {g.name && <h2 className="cw-display m-0 mt-4 text-[20px] leading-tight">{g.name}</h2>}
+                    <ul className={`m-0 grid list-none grid-cols-2 gap-3 p-0 ${g.name ? "mt-1.5" : "mt-3 lg:grid-cols-4"}`}>{g.sheets.map(card)}</ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
 
-      {/* Start bar */}
-      <div className="cw-bar sticky z-10 border-t-[3px] border-[#3a1c3c] bg-[#fffdfa]">
-        <div className="mx-auto max-w-[1120px] px-3 pb-2.5 pt-2 sm:px-5">
-          <div className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="block w-12 flex-none overflow-hidden rounded-xl border-[2.5px] border-[#3a1c3c] bg-[#ffe7d4]">
-                {sheet ? <SheetThumb sheet={sheet} prefix="mini-" /> : <span className="grid h-[48px] place-items-center text-[22px]">🎨</span>}
+      {/* Start bar: a glass card that floats over the sheets */}
+      <div className="cw-bar pointer-events-none sticky z-10 px-3 pb-3 pt-2 sm:px-5">
+        <div
+          className={`cw-glass pointer-events-auto mx-auto min-h-[60px] max-w-[560px] items-center gap-2.5 p-2 ${deciding || (browsing && !sheet && isLeader) ? "hidden" : "flex"}`}
+        >
+          {sheet && (
+            <span className="cw-pop block w-11 flex-none overflow-hidden rounded-xl border-2 border-[#3a1c3c] bg-[#fffdfa]">
+              <SheetThumb sheet={sheet} prefix="mini-" />
+            </span>
+          )}
+          <span className={`min-w-0 flex-1 leading-tight ${sheet ? "" : "px-2 text-center"}`} aria-live="polite">
+            <span className="block truncate font-bold">
+              {sheet ? sheet.title : isLeader ? "Tap a drawing to pick it" : `${mate.name} is picking a drawing`}
+            </span>
+            {(sheet || vote) && (
+              <span className={`block truncate text-[14px] ${agreed ? "font-bold text-[#a81f55]" : ""}`}>
+                {isLeader || agreed || !sheet ? voteText : `${mate.name}'s pick`}
               </span>
-              <span className="min-w-0 leading-tight" aria-live="polite">
-                <span className="block truncate font-bold">
-                  {sheet ? `Selected: ${sheet.title} ${sheet.emoji}` : isLeader ? "Tap a sheet to pick it" : `${mate.name} is picking a sheet`}
-                </span>
-                <span className={`block truncate text-[14px] ${agreed ? "font-bold text-[#c9346b]" : ""}`}>{voteText}</span>
-              </span>
-            </div>
-            <button type="button" disabled={!isLeader || !chosen} onClick={onStart} className={BIG_BTN}>
-              {isLeader ? "START COLORING! 🚀" : `Waiting for ${mate.name} to start`}
+            )}
+          </span>
+          {isLeader && sheet && (
+            <button type="button" onClick={onStart} aria-label="Start!" className={`${BIG_BTN} cw-pop !min-h-[46px] flex-none !px-5`}>
+              Start!
             </button>
-          </div>
-          <p className="m-0 mt-1.5 text-center text-[13px] leading-tight">Pick a new canvas anytime after completing a sheet 🔄</p>
+          )}
+          {!isLeader && sheet && (
+            <button type="button" onClick={() => setSuggesting(false)} className={`${BTN} cw-pop flex-none bg-[#fffdfa] !px-4`}>
+              Back to it
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -2913,6 +3415,231 @@ async function makeKeepsake({ pictures, heading, footer, signature }) {
   return canvas.toDataURL("image/jpeg", 0.95);
 }
 
+// The JPG of a finished page: { canvas, mode, solo, me, mate, role, at, mine, theirs }
+async function picture(page, drawings) {
+  const sheet = sheetById(page.canvas);
+  const date = dayOf(page.at);
+  const duet = page.mode === "blind";
+  const url = await makeKeepsake({
+    pictures: drawings.map((svg, i) => ({
+      svg,
+      title: i === 0 ? page.me : page.mate,
+      color: duet ? COLORS[(i === 0) === (page.role === "leader") ? "leader" : "guest"].strong : INK,
+    })),
+    heading: duet ? `Harmony: ${compare(sheet.regions, page.mine, page.theirs).harmony}%` : "",
+    footer: {
+      blind: `Colorwme • Blind Duet with ${page.mate} • ${date}`,
+      split: `Merged Masterpiece • 50/50 Mode • ${date}`,
+      live: page.solo ? `Colorwme • ${page.me ? `Colored by ${page.me} • ` : ""}${date}` : `Colorwme • Co-Op Brawl with ${page.mate} • ${date}`,
+    }[page.mode],
+    signature: { Us: ["D+S"], "My Poopy": ["D+S", "My Poopy ❤️"] }[sheet.category] ?? (sheet.also === "Us" ? ["D+S"] : undefined),
+  });
+  return { url, name: `colorwme-${slug(sheet.title)}-${page.solo ? "solo" : slug(MODES[page.mode].name)}.jpg` };
+}
+const dayOf = (ms) => new Date(ms).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+
+/* ---------- Our Gallery: every finished page, kept on this phone ---------- */
+
+const GALLERY = "colorwme-gallery"; // newest first
+const small = (fills) => Object.fromEntries(Object.entries(fills || {}).map(([k, f]) => [k, [f.color, f.brush]]));
+const big = (fills) => Object.fromEntries(Object.entries(fills || {}).map(([k, [color, brush]]) => [k, { color, brush }]));
+const readGallery = () => load("localStorage", GALLERY, []).filter((p) => SHEETS.some((s) => s.id === p.canvas));
+const openPage = (p) => ({ ...p, mine: big(p.mine), theirs: big(p.theirs) });
+
+// "added" | "there" (already kept) | "full"
+function keepPage(page) {
+  const kept = { ...page, mine: small(page.mine), theirs: small(page.theirs) };
+  const print = JSON.stringify([page.canvas, page.mode, kept.mine, kept.theirs]);
+  // Reloading the finished screen must not add the page twice, or bring back one you removed
+  if (load("sessionStorage", `${GALLERY}-last`, "") === print) return "there";
+  const all = load("localStorage", GALLERY, []);
+  if (!all.slice(0, 40).some((p) => JSON.stringify([p.canvas, p.mode, p.mine, p.theirs]) === print)) {
+    try {
+      window.localStorage.setItem(GALLERY, JSON.stringify([{ ...kept, id: `${page.at}-${Math.random().toString(36).slice(2, 7)}` }, ...all]));
+      navigator.storage?.persist?.().catch(() => {}); // ask the phone not to tidy it away
+    } catch (e) {
+      return "full";
+    }
+  }
+  save("sessionStorage", `${GALLERY}-last`, print);
+  return "added";
+}
+
+function GalleryArt({ page, prefix }) {
+  const sheet = sheetById(page.canvas);
+  const title = `${sheet.title}, colored ${dayOf(page.at)}`;
+  if (page.mode !== "blind")
+    return <Artwork art={sheet.art} fills={page.mine} split={page.mode === "split"} merged={page.mode === "split"} prefix={prefix} label={title} />;
+  return (
+    <div className="grid grid-cols-2 divide-x-[3px] divide-[#3a1c3c]">
+      <Artwork art={sheet.art} fills={page.mine} prefix={`${prefix}a-`} label={`${title}, by ${page.me}`} />
+      <Artwork art={sheet.art} fills={page.theirs} prefix={`${prefix}b-`} label={`${title}, by ${page.mate}`} />
+    </div>
+  );
+}
+
+// Draws a picture only while it's near the screen, so a big gallery stays quick
+function WhenSeen({ ratio, children }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: "400px" });
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{ aspectRatio: ratio }}>
+      {seen && children}
+    </div>
+  );
+}
+
+function Gallery({ onClose, onSaved, onShow }) {
+  const [pages, setPages] = useState(readGallery);
+  const [openId, setOpenId] = useState(null);
+  const [asking, setAsking] = useState(false); // sure you want to remove it?
+  const [saving, setSaving] = useState(false);
+  const artRef = useRef(null);
+  const topRef = useRef(null);
+  const page = useMemo(() => {
+    const found = pages.find((p) => p.id === openId);
+    return found && openPage(found);
+  }, [pages, openId]);
+  useEffect(() => {
+    topRef.current?.focus();
+  }, [openId]);
+  useEffect(() => {
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, []);
+  const back = () => {
+    setAsking(false);
+    if (openId) setOpenId(null);
+    else onClose();
+  };
+  const who = (p) => (p.solo ? p.me || "Solo" : `${p.me} & ${p.mate}`);
+  const remove = () => {
+    if (!asking) {
+      setAsking(true);
+      return;
+    }
+    const left = load("localStorage", GALLERY, []).filter((p) => p.id !== openId);
+    save("localStorage", GALLERY, left);
+    setAsking(false);
+    setOpenId(null);
+    setPages(readGallery());
+  };
+  const saveIt = async () => {
+    setSaving(true);
+    try {
+      const { url, name } = await picture(page, [...artRef.current.querySelectorAll("svg[data-artwork]")]);
+      const result = await saveToPhone(url, name);
+      if (result === "show") onShow({ url, name });
+      if (result === "saved") onSaved("Saved to your phone!");
+    } catch (e) {
+      onSaved("That didn't save. Try again.");
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Our Gallery"
+      onKeyDown={(e) => e.key === "Escape" && back()}
+      className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-[#ffe7d4]"
+    >
+      <div className="mx-auto w-full max-w-[1000px] px-3 pb-8 pt-2 sm:px-5">
+        <header className="flex min-h-[44px] items-center">
+          <button
+            ref={topRef}
+            type="button"
+            onClick={back}
+            aria-label={page ? "Back to the gallery" : "Close the gallery"}
+            className={`${HEAD_BTN} -ml-1`}
+          >
+            {page ? <ChevronLeft size={28} strokeWidth={3} aria-hidden="true" /> : <X size={26} strokeWidth={2.8} aria-hidden="true" />}
+          </button>
+          <h1 className="cw-display m-0 min-w-0 flex-1 truncate pl-1 text-[25px] leading-tight sm:text-[34px]">
+            {page ? sheetById(page.canvas).title : "Our Gallery"}
+          </h1>
+        </header>
+
+        {page ? (
+          <div key={page.id} className="cw-pop mx-auto mt-1 max-w-[560px]">
+            <p className="m-0 mb-2 text-[15px]">
+              <b>{who(page)}</b>
+              {BULLET}
+              {page.solo ? "Solo" : MODES[page.mode].name}
+              {BULLET}
+              {dayOf(page.at)}
+            </p>
+            <div ref={artRef} className="cw-wobble overflow-hidden border-[3px] border-[#3a1c3c] bg-[#fffdfa]">
+              <GalleryArt page={page} prefix="open-" />
+            </div>
+            {page.mode === "blind" && (
+              <p className="cw-display m-0 mt-2 text-center text-[24px]">
+                Harmony: {compare(sheetById(page.canvas).regions, page.mine, page.theirs).harmony}%
+              </p>
+            )}
+            <button type="button" disabled={saving} onClick={saveIt} className={`${BIG_BTN} mt-3 w-full !bg-[#ffe08a] !text-[#3a1c3c]`}>
+              {saving ? "Saving..." : "Save to Phone"}
+            </button>
+            <div className="mt-2 flex gap-2">
+              {asking && (
+                <button type="button" onClick={() => setAsking(false)} className={`${BTN} flex-1 bg-[#fffdfa]`}>
+                  Keep it
+                </button>
+              )}
+              <button type="button" onClick={remove} className={`${BTN} flex-1 ${asking ? "bg-[#c9346b] text-white" : "bg-[#fffdfa]"}`}>
+                <Trash2 size={18} aria-hidden="true" /> {asking ? "Yes, remove it" : "Remove from gallery"}
+              </button>
+            </div>
+          </div>
+        ) : pages.length ? (
+          <>
+            <p className="m-0 mt-1 text-[15px]">
+              {pages.length} finished {pages.length === 1 ? "picture" : "pictures"}, kept on this phone.
+            </p>
+            <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4">
+              {pages.map((p) => (
+                <li key={p.id} className={`min-w-0 ${p.mode === "blind" ? "col-span-2" : ""}`}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(p.id)}
+                    className="cw-card block h-full w-full border-[3px] border-[#3a1c3c] bg-[#fffdfa] p-1.5 text-left"
+                  >
+                    <span className="block overflow-hidden rounded-[15px] border-2 border-[#3a1c3c]">
+                      <WhenSeen ratio={p.mode === "blind" ? "800 / 420" : "400 / 420"}>
+                        <GalleryArt page={openPage(p)} prefix={`${p.id}-`} />
+                      </WhenSeen>
+                    </span>
+                    <span className="block px-1 pb-1 pt-1.5 leading-tight">
+                      <span className="block truncate text-[15px] font-bold">{sheetById(p.canvas).title}</span>
+                      <span className="mt-0.5 block truncate text-[13px]">{who(p)}</span>
+                      <span className="block text-[13px]">{dayOf(p.at)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className="px-4 py-20 text-center">
+            <Images size={48} strokeWidth={1.8} className="mx-auto" aria-hidden="true" />
+            <h2 className="cw-display m-0 mt-3 text-[23px]">Nothing here yet</h2>
+            <p className="m-0 mt-1">Finish a drawing and it shows up here by itself.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function dataUrlToFile(url, name) {
   const bytes = Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0));
   return new File([bytes], name, { type: "image/jpeg" });
@@ -2955,11 +3682,11 @@ function KeepsakeSheet({ url, name, onClose }) {
       onKeyDown={(e) => e.key === "Escape" && onClose()}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-[#3a1c3cf2] p-4 text-center text-white"
     >
-      <p className="m-0 text-[17px] font-bold">Press and hold the picture, then tap Save to Photos 📸</p>
+      <p className="m-0 text-[17px] font-bold">Press and hold the picture, then tap Save to Photos</p>
       <img src={url} alt="Your finished coloring page" className="cw-save max-h-[64vh] max-w-full rounded-2xl border-[3px] border-white" />
       <div className="flex gap-2">
         <button type="button" onClick={() => download(url, name)} className={`${BTN} bg-[#ffe08a] !px-4 text-[#3a1c3c]`}>
-          Download JPG 📥
+          Download JPG
         </button>
         <button ref={closeRef} type="button" onClick={onClose} className={`${BTN} bg-[#fffdfa] !px-5 text-[#3a1c3c]`}>
           Done
@@ -2969,18 +3696,80 @@ function KeepsakeSheet({ url, name, onClose }) {
   );
 }
 
+/* ---------- Choosing a palette ---------- */
+
+function PalettePicker({ current, onPick, onClose }) {
+  const currentRef = useRef(null);
+  useEffect(() => {
+    currentRef.current?.focus({ preventScroll: true });
+    currentRef.current?.scrollIntoView({ block: "center" });
+  }, []);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#3a1c3c99] sm:items-center" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pick a palette"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+        className="flex max-h-[78vh] w-full max-w-[520px] flex-col rounded-t-3xl border-[3px] border-[#3a1c3c] bg-[#fffdfa] sm:rounded-3xl"
+      >
+        <div className="flex items-center justify-between pl-4 pr-2 pt-1.5">
+          <h2 className="cw-display m-0 text-[22px]">Pick a palette</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className={HEAD_BTN}>
+            <X size={24} strokeWidth={2.8} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="flex flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-4">
+          {PALETTES.map((p, i) => (
+            <button
+              key={p.name}
+              ref={i === current ? currentRef : undefined}
+              type="button"
+              aria-pressed={i === current}
+              onClick={() => onPick(i)}
+              className={`flex-none rounded-2xl px-2 pb-2 pt-1 text-left ${i === current ? "bg-[#ffc7b3]" : ""}`}
+            >
+              <span className="flex items-center gap-1.5 font-bold">
+                {p.name}
+                {i === current && <Check size={18} strokeWidth={4} aria-hidden="true" />}
+              </span>
+              <span className="mt-1 flex h-8 overflow-hidden rounded-full border-[2.5px] border-[#3a1c3c]" aria-hidden="true">
+                {p.colors.map((c) => (
+                  <span key={c} className="flex-1" style={{ background: c }} />
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- App ---------- */
 
 export default function Colorwme() {
-  const [me, setMeState] = useState(() => ({ ...NEW_PLAYER, ...load("localStorage", "colorwme-me", {}) }));
+  const [me, setMeState] = useState(() => {
+    const saved = { ...NEW_PLAYER, ...load("localStorage", "colorwme-me", {}) };
+    return AVATARS.includes(saved.avatar) ? saved : { ...saved, avatar: "" }; // an avatar we no longer offer: pick again
+  });
   const setMe = useCallback((patch) => setMeState((m) => ({ ...m, ...(typeof patch === "function" ? patch(m) : patch) })), []);
   useEffect(() => save("localStorage", "colorwme-me", me), [me]);
 
-  const [paletteIdx, setPaletteIdx] = useState(0);
-  const [color, setColor] = useState(PALETTES[0].colors[0]);
+  const paletteIdx = Math.max(
+    0,
+    PALETTES.findIndex((p) => p.name === String(me.palette).replace(/ [^\w ]+$/u, "")),
+  ); // remembered on this phone
+  const [choosing, setChoosing] = useState(false); // the list of palettes is open
+  const [color, setColor] = useState(() => PALETTES[paletteIdx].colors[0]);
   const [brush, setBrush] = useState("solid");
   const [erasing, setErasing] = useState(false);
   const [cursor, setCursor] = useState(null); // your partner's brush { x, y, down, color }
+  const zoom = useRef(null); // { zoomIn, zoomOut }
+  const [zoomed, setZoomed] = useState(false);
+  const [gallery, setGallery] = useState(false);
+  const [reacting, setReacting] = useState(false); // the reactions are showing in place of the colors
   const [ripples, setRipples] = useState([]);
   const [floats, setFloats] = useState([]);
   const [notice, setNotice] = useState("");
@@ -3035,7 +3824,7 @@ export default function Colorwme() {
     [later],
   );
   const celebrate = useCallback(() => {
-    ["🎉", "❤️", "🌟", "🎉", "❤️", "🌟"].forEach((e, i) => later(() => float(e, i % 2 ? "guest" : "leader"), i * 130));
+    ["🔥", "🥰", "❤️", "🔥", "🥰", "❤️"].forEach((e, i) => later(() => float(e, i % 2 ? "guest" : "leader"), i * 130));
   }, [float, later]);
   const moveCursor = useCallback((c) => {
     setCursor(c);
@@ -3052,17 +3841,18 @@ export default function Colorwme() {
     setErasing(false);
     setConfirmClear(false);
     setLeaving(false);
+    setChoosing(false);
   };
 
   /* ----- News from the server ----- */
-  const room = useRoom((type, data) => {
+  const onNews = (type, data) => {
     const { role, sheet, mode } = latest.current;
-    if (type === "PLAYER_JOINED" && role === "leader") setNotice(`${data.name} joined! 🎉`);
+    if (type === "PLAYER_JOINED" && role === "leader") setNotice(`${data.name} joined!`);
     if (type === "PLAYER_LEFT") {
       tidyUp();
       setNotice(`${data.name} left the lobby`);
     }
-    if (type === "MODE_PICKED" && role === "guest") setNotice(`Leader picked ${MODES[data.mode].name}! 🚀`);
+    if (type === "MODE_PICKED" && role === "guest") setNotice(`Leader picked ${MODES[data.mode].name}!`);
     if (type === "GAME_STARTED") {
       tidyUp();
       setMe({ lastSheet: data.canvas });
@@ -3097,9 +3887,15 @@ export default function Colorwme() {
         setApart(mode === "split");
       }
     }
-  });
-  const { game, role, send, sendNow, online } = room;
-  useBuddy(room.solo && game ? game.code : null);
+  };
+  const room = useRoom(onNews);
+  const solo = useSolo(onNews);
+  const alone = Boolean(solo.state) && !room.seated; // coloring solo, with nobody else in the game
+  const { sendNow, online } = room;
+  const game = alone ? soloGame(solo.state, { name: me.name.trim(), avatar: me.avatar || AVATARS[0] }) : room.game;
+  const role = alone ? "leader" : room.role;
+  const { send, fill } = alone ? solo : room;
+  useBuddy(room.practice && game ? game.code : null);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -3173,7 +3969,6 @@ export default function Colorwme() {
   const paid = useRef(new Set());
 
   /* ----- Painting ----- */
-  const { fill } = room;
   const paint = useCallback(
     (changes) => {
       if (latest.current.mode === "live") {
@@ -3235,14 +4030,33 @@ export default function Colorwme() {
 
   // Tell your partner where your finger or mouse is, at most 20 times a second
   const lastMove = useRef(0);
-  const point = (e) => {
+  const point = (e, page) => {
     if (!playing || secret) return;
     const down = e.type === "pointerdown";
     if (!down && Date.now() - lastMove.current < 50) return;
     lastMove.current = Date.now();
-    const box = e.currentTarget.getBoundingClientRect();
+    const box = page.getBoundingClientRect();
     sendNow("cursor", { x: ((e.clientX - box.left) / box.width) * W, y: ((e.clientY - box.top) / box.height) * H, color, down });
   };
+
+  /* ----- Our Gallery ----- */
+  const finishedPage = () => ({
+    canvas: activeCanvas,
+    mode,
+    solo: alone || undefined,
+    role,
+    me: alone ? me.name.trim() : game.players[role].name,
+    mate: alone ? undefined : mateName,
+    at: Date.now(),
+    mine: mode === "blind" ? game.reveal[role] : fills,
+    theirs: mode === "blind" ? game.reveal[mateRole] : undefined,
+  });
+  const [kept, setKept] = useState("");
+  const finished = modeDone && !apart && Boolean(alone || mate) && (mode === "live" || Boolean(game?.reveal));
+  useEffect(() => {
+    setKept(finished ? keepPage(finishedPage()) : "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
 
   /* ----- Progress ----- */
   const total = mode === "blind" ? sheet.whole.length * 2 : mode === "split" ? sheet.half.length : sheet.whole.length;
@@ -3266,9 +4080,9 @@ export default function Colorwme() {
 
   // Every screen sits in the same frame, so the chat keeps its place and your draft
   const frame = (screen) => (
-    <div className="cw flex min-h-screen flex-col bg-[#ffe7d4] text-[16px] leading-normal text-[#3a1c3c]">
+    <div className={`cw ${alone ? "cw-alone" : ""} flex min-h-svh flex-col bg-[#ffe7d4] text-[16px] leading-normal text-[#3a1c3c]`}>
       <style>{CSS}</style>
-      {game && (!online || (mate && !mate.connected)) && (
+      {game && !alone && (!online || (mate && !mate.connected)) && (
         <p role="status" className="sticky top-0 z-30 m-0 border-b-[3px] border-[#3a1c3c] bg-[#ffe08a] px-3 py-1 text-center text-[14px] font-bold">
           {!online ? "Lost the connection. Reconnecting..." : `${mateName} is away. The game waits for them.`}
         </p>
@@ -3282,8 +4096,21 @@ export default function Colorwme() {
           {notice}
         </div>
       )}
+      {choosing && playing && (
+        <PalettePicker
+          current={paletteIdx}
+          onPick={(i) => {
+            setMe({ palette: PALETTES[i].name });
+            setColor(PALETTES[i].colors[0]);
+            setErasing(false);
+            setChoosing(false);
+          }}
+          onClose={() => setChoosing(false)}
+        />
+      )}
+      {gallery && <Gallery onClose={() => setGallery(false)} onSaved={setNotice} onShow={setKeepsake} />}
       {keepsake && <KeepsakeSheet {...keepsake} onClose={() => setKeepsake(null)} />}
-      {game && (
+      {game && !alone && (
         <DuoChat
           messages={game.messages}
           role={role}
@@ -3291,13 +4118,13 @@ export default function Colorwme() {
           typing={typing}
           onSend={(text) => send("chat", { text })}
           onTyping={() => sendNow("typing")}
-          home={currentScreen === "LOBBY_SETUP"}
+          home={currentScreen === "LOBBY_SETUP" && Boolean(mate)}
         />
       )}
     </div>
   );
 
-  if (!room.seated)
+  if (!room.seated && !alone)
     return frame(
       <Welcome
         key="welcome"
@@ -3305,7 +4132,9 @@ export default function Colorwme() {
         setMe={setMe}
         online={online}
         problem={room.problem}
-        onSolo={() => room.createSolo({ name: me.name.trim() || "Player", avatar: me.avatar || AVATARS[0] })}
+        onSolo={solo.open}
+        onGallery={() => setGallery(true)}
+        onPractice={() => room.createPractice({ name: me.name.trim() || "Player", avatar: me.avatar || AVATARS[0] })}
         onCreate={() => room.create({ name: me.name, avatar: me.avatar })}
         onJoin={(code) => room.join(code, { name: me.name, avatar: me.avatar })}
         onRejoin={room.rejoin}
@@ -3319,13 +4148,12 @@ export default function Colorwme() {
       </p>,
     );
 
-  if (currentScreen === "LOBBY_SETUP" || !mate)
+  if (currentScreen === "LOBBY_SETUP" || (!mate && !alone))
     return frame(
       <PartyLobby
         key="lobby"
-        solo={room.solo}
+        practice={room.practice}
         code={game.code}
-        pearls={me.pearls}
         role={role}
         me={game.players[role]}
         mate={mate}
@@ -3355,8 +4183,8 @@ export default function Colorwme() {
     return frame(
       <SelectScreen
         key="canvas"
+        alone={alone}
         code={game.code}
-        pearls={me.pearls}
         lastSheet={me.lastSheet}
         progress={Object.fromEntries(
           Object.entries(game.progress).map(([id, p]) => {
@@ -3374,39 +4202,63 @@ export default function Colorwme() {
         onPick={(canvas) => send("pickCanvas", { canvas })}
         onVote={(canvas) => send("vote", { canvas })}
         onStart={() => send("startGame")}
-        onBack={() => goTo("MODE_SELECTION")}
+        onBack={() => {
+          if (!alone) return goTo("MODE_SELECTION");
+          tidyUp();
+          return solo.close();
+        }}
       />,
     );
 
   const saveJpg = async () => {
     setSaving(true);
     try {
-      const drawings = [...pageRef.current.querySelectorAll("svg[data-artwork]")];
-      const date = new Date().toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-      const blindDuet = mode === "blind";
-      const url = await makeKeepsake({
-        pictures: drawings.map((svg, i) => ({
-          svg,
-          title: i === 0 ? game.players[role].name : mateName,
-          color: blindDuet ? COLORS[i === 0 ? role : mateRole].strong : INK,
-        })),
-        heading: blindDuet ? `Harmony: ${compare(sheet.regions, game.reveal.leader, game.reveal.guest).harmony}% 💕` : "",
-        footer: {
-          blind: `Colorwme • Blind Duet with ${mateName} ❤️ • ${date}`,
-          split: `Merged Masterpiece ✨ • 50/50 Mode • ${date}`,
-          live: `Colorwme • Co-Op Brawl with ${mateName} 🎨 • ${date}`,
-        }[mode],
-        signature: { Us: ["D+S"], "My Poopy": ["D+S", "My Poopy ❤️"] }[sheet.category],
-      });
-      const name = `colorwme-${slug(sheet.title)}-${slug(MODES[mode].name)}.jpg`;
+      const { url, name } = await picture(finishedPage(), [...pageRef.current.querySelectorAll("svg[data-artwork]")]);
       const result = await saveToPhone(url, name);
       if (result === "show") setKeepsake({ url, name });
-      if (result === "saved") setNotice(`Saved to your phone! 📸 You can upload this directly to ${mateName}'s gallery anytime ✨`);
+      if (result === "saved") setNotice("Saved to your phone!");
     } catch (e) {
       setNotice("That didn't save. Try again.");
     }
     setSaving(false);
   };
+
+  const canZoom = playing || (modeDone && mode !== "blind" && !apart);
+  // Reactions and the countdown stay put while the drawing moves underneath
+  const sheetTop = (
+    <>
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {floats.map((f) => (
+          <span key={f.id} className="cw-float" style={{ left: `${f.x}%`, borderColor: COLORS[f.by].strong }}>
+            {f.emoji}
+          </span>
+        ))}
+      </div>
+      {count > 0 && (
+        <div className="absolute inset-0 grid place-items-center bg-[#3a1c3ce6] text-white" role="status">
+          <span key={count} className="cw-display cw-pop text-[120px] leading-none">
+            {count}
+          </span>
+        </div>
+      )}
+    </>
+  );
+
+  const reactions = (size, after) =>
+    REACTIONS.map(([emoji, label]) => (
+      <button
+        key={emoji}
+        type="button"
+        aria-label={label}
+        onClick={() => {
+          send("react", { emoji });
+          after?.();
+        }}
+        className={`cw-press grid h-11 place-items-center text-[24px] ${size}`}
+      >
+        {emoji}
+      </button>
+    ));
 
   const NEED = 5;
   const myTotal = mySlots.length;
@@ -3417,17 +4269,16 @@ export default function Colorwme() {
           yours < NEED
             ? `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! ` : ""}Paint ${NEED - yours} more ${NEED - yours === 1 ? "spot" : "spots"} to unlock the reveal.`
             : game.blind[mateRole].ready
-              ? `${mateName} is ready to reveal! 👀`
+              ? `${mateName} is ready to reveal!`
               : `${mateName} can't see your page. Reveal when you're ready.`,
         split:
           yours < NEED
             ? `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! ` : ""}Paint ${NEED - yours} more ${NEED - yours === 1 ? "spot" : "spots"} to unlock the reveal.`
-            : `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! 👀 ` : ""}${yours >= myTotal ? "Your half is done! Tap Reveal." : `${myTotal - yours} spots left on your half.`}`,
-        live: "One page, two brushes. Paint over each other if you dare.",
+            : `${game.blind[mateRole].ready ? `${mateName} is ready to reveal! ` : ""}${yours >= myTotal ? "Your half is done! Tap Reveal." : `${myTotal - yours} spots left on your half.`}`,
+        live: alone ? "Your page, your pace. It saves on this phone as you go." : "One page, two brushes. Paint over each other if you dare.",
       }[mode];
   const statusOf = (r) =>
-    (r === "leader" ? "👑 " : "") +
-    (modeDone
+    modeDone
       ? "Admiring it"
       : secret
         ? game.blind[r].ready
@@ -3435,7 +4286,7 @@ export default function Colorwme() {
           : `${part[r]} of ${r === role ? myTotal : mateTotal} in secret`
         : r === role && erasing
           ? "Erasing"
-          : `${part[r]} painted`);
+          : `${part[r]} painted`;
 
   return frame(
     <div key="game" className="cw-screen mx-auto w-full max-w-[1120px] flex-1 px-3 pt-3 sm:px-5 lg:pb-6">
@@ -3452,21 +4303,27 @@ export default function Colorwme() {
             </button>
             <div className="min-w-0">
               <h1 className="cw-display m-0 text-[30px] leading-none sm:text-[40px]">Colorwme</h1>
-              <span className="block truncate text-[14px]">{sheet.title}</span>
+              <span className="block truncate text-[14px]">
+                {sheet.title}
+                {BULLET}
+                {alone ? `${yours} of ${total} spots` : MODES[mode].name}
+              </span>
             </div>
           </div>
-          <div
-            className="cw-wobble flex flex-none items-center gap-2 border-[2.5px] border-[#3a1c3c] bg-[#fffdfa] px-3 py-1"
-            aria-label={`${me.pearls} pearls`}
-          >
-            {PEARL}
-            <span className="text-[18px] font-bold tabular-nums">{me.pearls}</span>
-            <span className="text-[13px] max-sm:sr-only">pearls</span>
-          </div>
+          {canZoom && (
+            <button
+              type="button"
+              onClick={() => zoom.current.zoomIn()}
+              className="cw-press -mr-1 inline-flex min-h-[44px] flex-none items-center gap-1 px-1 text-[14px] font-bold"
+            >
+              <ZoomIn size={20} strokeWidth={2.6} aria-hidden="true" /> Zoom in
+            </button>
+          )}
         </div>
 
         {leaving && (
           <LeaveDialog
+            code={game.code}
             isLeader={isLeader}
             onStay={() => setLeaving(false)}
             onLeave={() => {
@@ -3476,18 +4333,20 @@ export default function Colorwme() {
           />
         )}
 
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          {["leader", "guest"].map((r) => (
-            <Player
-              key={r}
-              player={game.players[r]}
-              role={r}
-              label={r === role ? "You" : mateName}
-              online={r === role ? online : mate.connected}
-              status={statusOf(r)}
-            />
-          ))}
-        </div>
+        {!alone && (
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            {["leader", "guest"].map((r) => (
+              <Player
+                key={r}
+                player={game.players[r]}
+                role={r}
+                label={r === role ? "You" : mateName}
+                online={r === role ? online : mate.connected}
+                status={statusOf(r)}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="mt-2 flex items-center gap-3">
           <div
@@ -3506,17 +4365,17 @@ export default function Colorwme() {
         </div>
       </header>
 
-      <p className="m-0 mt-1 text-[14px]">
-        <b>{MODES[mode].name}</b>
-        {BULLET}Lobby #{game.code}
-      </p>
-
-      <main className="mt-2 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-5">
+      <main className="mt-2.5 grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-5">
         <section ref={pageRef} className="min-w-0" aria-label="Coloring page">
-          <div
-            className="cw-sheet cw-wobble relative mx-auto overflow-hidden border-[3px] border-[#3a1c3c] bg-[#fffdfa]"
-            onPointerMove={point}
-            onPointerDown={point}
+          <ZoomSheet
+            handle={zoom}
+            zoomed={zoomed}
+            onZoomed={setZoomed}
+            enabled={canZoom}
+            home={`${activeCanvas} ${mode} ${currentScreen} ${count > 0}`}
+            focus={mode === "split" && playing ? (isLeader ? 0.25 : 0.75) : 0.5}
+            onPoint={point}
+            over={sheetTop}
           >
             {mode === "blind" && modeDone && game.reveal ? (
               <Reveal
@@ -3553,7 +4412,7 @@ export default function Colorwme() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setNotice(`No peeking! ${mateName}'s half is a secret until the reveal 🙈`)}
+                  onClick={() => setNotice(`No peeking! ${mateName}'s half is a secret until the reveal`)}
                   className={`absolute inset-y-0 flex w-1/2 flex-col items-center justify-center gap-2 border-[#3a1c3c] p-3 text-center leading-tight ${isLeader ? "right-0 border-l-[3px]" : "left-0 border-r-[3px]"}`}
                   style={{ background: `repeating-linear-gradient(45deg, ${COLORS[mateRole].soft} 0 16px, ${PAPER} 16px 32px)` }}
                 >
@@ -3566,7 +4425,7 @@ export default function Colorwme() {
               </>
             )}
 
-            {/* Your partner's brush, taps and reactions */}
+            {/* Your partner's brush and taps */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
               {ripples.map((r) => (
                 <span
@@ -3592,21 +4451,8 @@ export default function Colorwme() {
                   </span>
                 </div>
               )}
-              {floats.map((f) => (
-                <span key={f.id} className="cw-float" style={{ left: `${f.x}%`, borderColor: COLORS[f.by].strong }}>
-                  {f.emoji}
-                </span>
-              ))}
             </div>
-
-            {count > 0 && (
-              <div className="absolute inset-0 grid place-items-center bg-[#3a1c3ce6] text-white" role="status">
-                <span key={count} className="cw-display cw-pop text-[120px] leading-none">
-                  {count}
-                </span>
-              </div>
-            )}
-          </div>
+          </ZoomSheet>
 
           {/* What to do next */}
           <div className="mx-auto mt-2 flex max-w-[620px] flex-wrap items-center justify-center gap-2 text-center">
@@ -3614,18 +4460,39 @@ export default function Colorwme() {
               <>
                 {mode !== "blind" && (
                   <p className="m-0 w-full font-bold">
-                    {mode === "split" ? "Two halves, one picture. 💕" : `Finished together! You painted ${yours}, ${mateName} painted ${theirs}.`} +25
-                    pearls
+                    {alone
+                      ? `All done! You colored all ${total} spots.`
+                      : mode === "split"
+                        ? "Two halves, one picture."
+                        : `Finished together! You painted ${yours}, ${mateName} painted ${theirs}.`}{" "}
                   </p>
+                )}
+                {kept && (
+                  <button
+                    type="button"
+                    onClick={() => setGallery(true)}
+                    className="cw-press inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[15px]"
+                  >
+                    <Images size={20} strokeWidth={2.4} aria-hidden="true" />
+                    {kept === "full" ? (
+                      "Your gallery is full. Remove a few to add more."
+                    ) : (
+                      <span>
+                        Added to <b className="underline underline-offset-4">Our Gallery</b>
+                      </span>
+                    )}
+                  </button>
                 )}
                 {isLeader && (
                   <>
                     <button type="button" onClick={() => send("startGame")} className={`${BTN} bg-[#ffcfba] !px-4`}>
                       <RotateCcw size={18} aria-hidden="true" /> Color it again
                     </button>
-                    <button type="button" onClick={() => goTo("CANVAS_SELECTION")} className={`${BTN} bg-[#ffcfba] !px-4`}>
-                      New canvas 🎨
-                    </button>
+                    {!alone && (
+                      <button type="button" onClick={() => goTo("CANVAS_SELECTION")} className={`${BTN} bg-[#ffcfba] !px-4`}>
+                        New canvas
+                      </button>
+                    )}
                   </>
                 )}
               </>
@@ -3672,45 +4539,25 @@ export default function Colorwme() {
 
         {/* Colors and brushes */}
         <aside
-          className="cw-tray sticky min-w-0 z-10 -mx-3 border-t-[3px] border-[#3a1c3c] bg-[#fffdfa] px-3 pb-3 pt-2 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-[3px] lg:p-4"
+          className="cw-tray sticky min-w-0 z-10 -mx-3 border-t-[3px] border-[#3a1c3c] bg-[#fffdfa] px-3 pb-1.5 pt-1 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-[3px] lg:p-4"
           aria-label="Colors and brushes"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className={`items-center justify-between gap-2 ${currentScreen === "REVEAL" ? "flex" : "hidden lg:flex"}`}>
             {currentScreen === "REVEAL" ? (
-              <span className="cw-display text-[20px]">Send a reaction</span>
+              <span className="cw-display text-[20px]">{alone ? "Keep it forever" : "Reactions"}</span>
             ) : (
-              <select
-                id="palette"
-                aria-label="Palette"
-                value={paletteIdx}
-                onChange={(e) => {
-                  const i = Number(e.target.value);
-                  setPaletteIdx(i);
-                  setColor(PALETTES[i].colors[0]);
-                  setErasing(false);
-                }}
-                className="cw-display -ml-1 min-h-[40px] min-w-0 cursor-pointer bg-transparent text-[20px]"
+              <button
+                type="button"
+                aria-label={`Palette: ${PALETTES[paletteIdx].name}. Change it`}
+                aria-haspopup="dialog"
+                onClick={() => setChoosing(true)}
+                className={`cw-display cw-press flex min-h-[44px] min-w-0 items-center gap-0.5 text-left ${alone ? "text-[20px]" : "text-[15.5px] min-[380px]:text-[16.5px] sm:text-[20px]"}`}
               >
-                {PALETTES.map((p, i) => (
-                  <option key={p.name} value={i}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">{alone ? PALETTES[paletteIdx].name : PALETTES[paletteIdx].name}</span>
+                <ChevronDown size={19} strokeWidth={3} className="flex-none" aria-hidden="true" />
+              </button>
             )}
-            <div className="flex">
-              {REACTIONS.map(([emoji, label]) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  aria-label={label}
-                  onClick={() => send("react", { emoji })}
-                  className="cw-press grid h-11 w-11 place-items-center text-[25px]"
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
+            <div className={alone ? "hidden" : "flex"}>{reactions("w-[38px] min-[380px]:w-10")}</div>
           </div>
 
           {currentScreen === "REVEAL" && (
@@ -3721,58 +4568,73 @@ export default function Colorwme() {
                 onClick={saveJpg}
                 className={`${BIG_BTN} !bg-[#ffe08a] whitespace-nowrap !px-1 !text-[15.5px] !text-[#3a1c3c]`}
               >
-                {saving ? "Saving..." : "Save to Phone 📥"}
+                {saving ? "Saving..." : "Save to Phone"}
               </button>
               <button type="button" disabled={!isLeader} onClick={() => goTo("LOBBY_SETUP")} className={`${BIG_BTN} truncate !px-1 !text-[15.5px]`}>
-                {isLeader ? "Pick New Game 🔄" : `${mateName} picks next`}
+                {alone ? "New Canvas" : isLeader ? "Pick New Game" : `${mateName} picks next`}
               </button>
             </div>
           )}
           {currentScreen !== "REVEAL" && (
             <>
-              <div className="cw-scroll -mx-3 flex gap-1.5 overflow-x-auto px-3 py-1 lg:mx-0 lg:flex-wrap lg:gap-2 lg:px-0">
-                {swatches.map((c, i) => {
-                  const on = !erasing && color === c;
-                  return (
-                    <button
-                      key={`${c}-${i}`}
-                      type="button"
-                      aria-label={`Color ${c}`}
-                      aria-pressed={on}
-                      onClick={() => {
-                        setColor(c);
+              {reacting && <div className="flex lg:hidden">{reactions("flex-1", () => setReacting(false))}</div>}
+              <div className={`items-center gap-1 lg:flex ${reacting ? "hidden" : "flex"}`}>
+                <button
+                  type="button"
+                  aria-label={`Palette: ${PALETTES[paletteIdx].name}. Change it`}
+                  aria-haspopup="dialog"
+                  onClick={() => setChoosing(true)}
+                  className="cw-press grid h-11 w-10 flex-none place-items-center lg:hidden"
+                >
+                  <PaletteIcon size={26} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+                <div
+                  key={paletteIdx}
+                  className="cw-scroll -mr-3 flex min-w-0 flex-1 gap-1 overflow-x-auto border-l-2 border-[#3a1c3c26] pl-1 pr-3 lg:mr-0 lg:flex-wrap lg:gap-2 lg:border-0 lg:px-0 lg:py-1"
+                >
+                  {swatches.map((c, i) => {
+                    const on = !erasing && color === c;
+                    return (
+                      <button
+                        key={`${c}-${i}`}
+                        type="button"
+                        aria-label={`Color ${c}`}
+                        aria-pressed={on}
+                        onClick={() => {
+                          setColor(c);
+                          setErasing(false);
+                        }}
+                        className="cw-press relative h-11 w-11 flex-none"
+                      >
+                        <svg viewBox="0 0 44 44" className="h-full w-full" aria-hidden="true">
+                          <path d={blob(22, 22, on ? 20 : 16.5, on ? 20 : 16.5, i + 1)} fill={c} stroke={INK} strokeWidth={on ? 3.4 : 2} />
+                        </svg>
+                        {on && <Check size={20} strokeWidth={3.5} className="absolute inset-0 m-auto" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                  <label
+                    className="cw-press relative grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-full border-[2.5px] border-dashed border-[#3a1c3c]"
+                    title="Mix your own color"
+                  >
+                    <Plus size={20} aria-hidden="true" />
+                    <input
+                      id="custom-color"
+                      type="color"
+                      aria-label="Mix your own color"
+                      value={color}
+                      onChange={(e) => {
+                        setColor(e.target.value);
                         setErasing(false);
                       }}
-                      className="cw-press relative h-11 w-11 flex-none"
-                    >
-                      <svg viewBox="0 0 44 44" className="h-full w-full" aria-hidden="true">
-                        <path d={blob(22, 22, on ? 20 : 16.5, on ? 20 : 16.5, i + 1)} fill={c} stroke={INK} strokeWidth={on ? 3.4 : 2} />
-                      </svg>
-                      {on && <Check size={20} strokeWidth={3.5} className="absolute inset-0 m-auto" aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-                <label
-                  className="cw-press relative grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-full border-[2.5px] border-dashed border-[#3a1c3c]"
-                  title="Mix your own color"
-                >
-                  <Plus size={20} aria-hidden="true" />
-                  <input
-                    id="custom-color"
-                    type="color"
-                    aria-label="Mix your own color"
-                    value={color}
-                    onChange={(e) => {
-                      setColor(e.target.value);
-                      setErasing(false);
-                    }}
-                    onBlur={keepCustom}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  />
-                </label>
+                      onBlur={keepCustom}
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    />
+                  </label>
+                </div>
               </div>
 
-              <div className="mt-1 flex gap-1.5 lg:mt-3 lg:grid lg:grid-cols-3 lg:gap-2">
+              <div className="mt-0.5 flex gap-0.5 lg:mt-3 lg:grid lg:grid-cols-3 lg:gap-2">
                 {BRUSHES.map((b) => {
                   const on = !erasing && brush === b.id;
                   return (
@@ -3784,7 +4646,7 @@ export default function Colorwme() {
                         setBrush(b.id);
                         setErasing(false);
                       }}
-                      className={`grid min-h-[52px] min-w-0 flex-1 place-items-center rounded-2xl pb-1 pt-1 text-[13px] leading-tight ${on ? "bg-[#ffc7b3] font-bold" : ""}`}
+                      className={`grid min-h-[44px] min-w-0 flex-1 place-items-center rounded-xl py-0.5 text-[12px] leading-none lg:min-h-[52px] lg:py-1 lg:text-[13px] ${on ? "bg-[#ffc7b3] font-bold" : ""}`}
                     >
                       <BrushSample brush={b.id} color={color} />
                       {b.label}
@@ -3795,7 +4657,7 @@ export default function Colorwme() {
                   type="button"
                   aria-pressed={erasing}
                   onClick={() => setErasing(!erasing)}
-                  className={`grid min-h-[52px] min-w-0 flex-1 place-items-center rounded-2xl pb-1 pt-1 text-[13px] leading-tight ${erasing ? "bg-[#ffc7b3] font-bold" : ""}`}
+                  className={`grid min-h-[44px] min-w-0 flex-1 place-items-center rounded-xl py-0.5 text-[12px] leading-none lg:min-h-[52px] lg:py-1 lg:text-[13px] ${erasing ? "bg-[#ffc7b3] font-bold" : ""}`}
                 >
                   <Eraser size={24} aria-hidden="true" />
                   Eraser
@@ -3804,11 +4666,22 @@ export default function Colorwme() {
                   type="button"
                   onClick={undo}
                   disabled={!history.length || iAmReady}
-                  className="grid min-h-[52px] min-w-0 flex-1 place-items-center rounded-2xl pb-1 pt-1 text-[13px] leading-tight disabled:opacity-40"
+                  className="grid min-h-[44px] min-w-0 flex-1 place-items-center rounded-xl py-0.5 text-[12px] leading-none lg:min-h-[52px] lg:py-1 lg:text-[13px] disabled:opacity-40"
                 >
                   <Undo2 size={24} aria-hidden="true" />
                   Undo
                 </button>
+                {!alone && (
+                  <button
+                    type="button"
+                    aria-expanded={reacting}
+                    onClick={() => setReacting(!reacting)}
+                    className={`grid min-h-[44px] min-w-0 flex-1 place-items-center rounded-xl py-0.5 text-[12px] leading-none lg:hidden ${reacting ? "bg-[#ffc7b3] font-bold" : ""}`}
+                  >
+                    <SmilePlus size={24} aria-hidden="true" />
+                    React
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -3833,13 +4706,20 @@ const CSS = `
 .cw-press:active { transform: scale(.86); }
 .cw-scroll { scrollbar-width: none; }
 .cw-scroll::-webkit-scrollbar { display: none; }
-.cw-cursor { position: absolute; width: 0; height: 0; transition: left .15s linear, top .15s linear; }
+.cw-cursor { position: absolute; width: 0; height: 0; transform: scale(var(--unzoom, 1)); transition: left .15s linear, top .15s linear; }
 .cw-cursor svg { position: absolute; transform-origin: 0 0; transition: transform .12s; }
 .cw-tag { position: absolute; top: 34px; white-space: nowrap; border-radius: 99px; padding: 0 8px; color: #fff; font-weight: 700; font-size: 13px; }
 .cw-ripple { position: absolute; width: 56px; height: 56px; margin: -28px; border: 4px solid; border-radius: 50%; animation: cw-ripple .55s ease-out both; }
 .cw-float { position: absolute; bottom: 10px; display: grid; place-items: center; width: 50px; height: 50px; font-size: 26px; background: ${PAPER}; border: 3px solid; border-radius: 50%; animation: cw-float 1.9s ease-out both; }
+.cw-sheet { overflow: clip; }
 .cw-bar, .cw-tray { bottom: 48px; }
+.cw-alone .cw-bar, .cw-alone .cw-tray { bottom: 0; }
 .cw-save { -webkit-touch-callout: default; user-select: auto; }
+.cw-glass { border-radius: 24px; border: 2.5px solid ${INK}; background: rgba(255, 253, 250, .58); -webkit-backdrop-filter: blur(7px) saturate(1.4); backdrop-filter: blur(7px) saturate(1.4); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .9), 0 8px 22px rgba(58, 28, 60, .2); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cw-glass { background: ${PAPER}; } }
+.cw-pick { width: clamp(150px, calc((100svh - 420px) * .95), 360px); }
+.cw-hello { width: clamp(72px, calc((100svh - 508px) * .95), 190px); }
+.cw-hello:has(~ div .cw-back) { width: clamp(72px, calc((100svh - 564px) * .95), 190px); }
 .cw-bubble { border-radius: 16px 20px 14px 18px; }
 .cw-screen { animation: cw-screen .3s ease-out both; }
 .cw-card { border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px; transition: transform .15s; }

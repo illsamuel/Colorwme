@@ -58,7 +58,7 @@ It prints two addresses. Open the **On the same Wi-Fi** one on both phones. The 
 
 At home the address is not secure (http), so phones block the share menu. Read the code out loud instead of sharing the link, and press and hold a finished picture to save it. Both work normally once the app is online.
 
-To test alone, tap **Play solo with Buddy** on the first screen.
+To test alone, tap **Play with Buddy** on the first screen. **Color solo** is just you: no lobby, and your pages stay on your phone.
 
 ## Using Vercel too (optional, not needed)
 
@@ -73,7 +73,13 @@ Don't run `server.js` itself on Vercel. Lobbies live in the server's memory, and
 
 - `server.js`: lobbies, chat and syncing
 - `src/Colorwme.jsx`: the app and most of the sheets
-- `src/usSheets.js`: eight sheets (seven "Us" and Potty Party), traced from your own drawings
-- `src/moreSheets.js`: five more sheets traced from your drawings (Winter, Space, Nature, Cozy)
+- `src/usSheets.js`: nine sheets (eight "Us" and Potty Party), traced from your own drawings
+- `src/moreSheets.js`: seven more sheets traced from your drawings (Winter, Space, Nature, Cozy)
 - `src/poopySheets.js`: four "My Poopy" sheets, which also show up in "Us"
 - `src/main.jsx`, `src/index.css`, `index.html`, `vite.config.js`, `package.json`: setup you can leave alone
+
+## The app icon and Our Gallery
+
+- `public/` holds the app icon and the small file that lets phones install Colorwme on the home screen. Upload this folder too.
+- `src/cover.js` holds the colors of the picture on the opening screen.
+- Our Gallery lives in each phone's own browser, not on the server. Clearing that browser's data empties it.
